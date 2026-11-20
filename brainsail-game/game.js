@@ -156,7 +156,8 @@
   const els = {
     introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
-  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
+  const EXAMPLE_AUTO_FOLD_MS = 8000;
+  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, exampleFoldTimer: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
 
   /*
    * SOUND VOLUME TUNING
@@ -671,16 +672,26 @@
     els.brainstormExampleWord.textContent = example.word;
     els.brainstormExampleIdea.textContent = example.idea;
   }
+  function cancelExampleAutoFold() {
+    if (!game.exampleFoldTimer) return;
+    window.clearTimeout(game.exampleFoldTimer); game.exampleFoldTimer = 0;
+  }
   function closeBrainstormExample(returnFocus = false) {
+    cancelExampleAutoFold();
     els.brainstormExamplePanel.hidden = true;
+    els.brainstormExampleButton.hidden = game.state !== STATES.BRAINSTORM;
+    screens[STATES.BRAINSTORM].classList.remove("example-is-open");
     if (returnFocus) {
       const target = !els.brainstormExampleButton.hidden ? els.brainstormExampleButton : els.wordCards.querySelector("button");
       if (target) target.focus({ preventScroll: true });
     }
   }
-  function openBrainstormExample() {
+  function openBrainstormExample(options = {}) {
     if (game.state !== STATES.BRAINSTORM) return;
-    els.brainstormExamplePanel.hidden = false; els.brainstormExampleClose.focus({ preventScroll: true });
+    cancelExampleAutoFold();
+    els.brainstormExampleButton.hidden = true; els.brainstormExamplePanel.hidden = false; screens[STATES.BRAINSTORM].classList.add("example-is-open");
+    if (options.focus !== false) els.brainstormExampleClose.focus({ preventScroll: true });
+    if (options.autoFold) game.exampleFoldTimer = window.setTimeout(() => closeBrainstormExample(false), EXAMPLE_AUTO_FOLD_MS);
   }
   function resetChallengeUi() { game.answering = false; game.selectedWord = null; els.ideaBox.value = ""; els.characterCount.textContent = "0 / 500"; els.finishIdeaButton.hidden = false; els.finishIdeaButton.disabled = true; els.timeUpPanel.hidden = true; els.brainstormExampleButton.hidden = true; closeBrainstormExample(); }
   function resetLevel() {
@@ -716,7 +727,7 @@
     loadNextBrainstormExample();
     els.brainstormEyebrow.textContent = `Level ${game.level} of 3`; els.brainstormTitle.textContent = MESSAGES.brainstormTitle; els.brainstormInstructions.textContent = MESSAGES.instructions[game.level]; els.brainstormExampleButton.hidden = game.level === 1; els.problemBlock.hidden = false; els.wordCards.hidden = false; els.problemText.textContent = pickDifferentProblem(); showState(STATES.BRAINSTORM);
     renderWordCards(drawWords(LEVELS[game.level].wordCount), game.level === 3); playSound("stormHit");
-    if (game.level === 1) requestAnimationFrame(openBrainstormExample);
+    if (game.level === 1) requestAnimationFrame(() => openBrainstormExample({ autoFold: true, focus: false }));
     else if (game.level === 3) requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
   }
   function openLuckyPass() {
@@ -909,7 +920,7 @@
   document.querySelectorAll(".how-to-sail-link").forEach((button) => button.addEventListener("click", () => openSailingTutorial("replay")));
   document.querySelectorAll(".tutorial-input").forEach((button) => button.addEventListener("click", () => tutorialStep(button.dataset.direction)));
   els.skipTutorial.addEventListener("click", finishTutorial);
-  els.brainstormExampleButton.addEventListener("click", openBrainstormExample); els.brainstormExampleClose.addEventListener("click", () => closeBrainstormExample(true));
+  els.brainstormExampleButton.addEventListener("click", () => openBrainstormExample({ focus: true })); els.brainstormExampleClose.addEventListener("click", () => closeBrainstormExample(true));
   byId("hear-menu-theme").addEventListener("click", () => { if (audio.enabled) startMusic("menu"); });
   byId("hear-sailing-theme").addEventListener("click", () => { if (audio.enabled) startMusic("sailing"); });
   document.addEventListener("keydown", (event) => {
