@@ -31,32 +31,37 @@
   });
 
   const STATES = Object.freeze({ READY: "Ready", SAILING: "Sailing", BRAINSTORM: "Brainstorm", LUCKY: "Lucky pass", PAUSED: "Paused", SUNK: "Boat sunk", COMPLETE: "Level complete", GAME_COMPLETE: "Game complete" });
+  const SHOW_OSBORN_SKETCH = true;
 
   const INTRO_WINDOWS = Object.freeze([
     Object.freeze({
       kicker: "A game to exercise your lateral thinking muscles.", title: "BrainSail",
       body: Object.freeze([{ type: "p", text: "Sail to rescue your princess. When a brainstorm hits, use a random word to spark a new idea for a creative solution to a problem and calm it." }]),
-      button: "Begin."
+      button: "Begin.", icons: true
     }),
     Object.freeze({
       kicker: "", title: "",
       body: Object.freeze([{ type: "p", text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
+      button: "Next.", sketch: true
+    }),
+    Object.freeze({
+      kicker: "", title: "The original rules of brainstorming.",
+      body: Object.freeze([
+        Object.freeze({ type: "p", className: "intro-source", text: "From Applied Imagination by Alex Osborn." }),
+        Object.freeze({ type: "list", highlights: Object.freeze([0, 2]), items: Object.freeze(["Defer judgment.", "Go for quantity.", "Seek wild and unusual ideas.", "Build on each other's ideas."]) }),
+        Object.freeze({ type: "p", className: "intro-focus-line", text: "In BrainSail, we will focus on #1 and #3." })
+      ]),
       button: "Next."
     }),
     Object.freeze({
-      kicker: "", title: "The original rules of brainstorming",
-      body: Object.freeze([{ type: "list", items: Object.freeze(["Defer judgment.", "Go for quantity.", "Seek wild and unusual ideas.", "Build on each other's ideas."]) }]),
-      button: "Next."
-    }),
-    Object.freeze({
-      kicker: "", title: "One way to break out of the hallucination that there is only one right answer is lateral thinking.",
+      kicker: "", title: "One way to break out of the hallucination that there is only one right answer* is lateral thinking.",
       body: Object.freeze([{ type: "p", text: "According to the Oxford English Dictionary, lateral thinking is \"a way of thinking which seeks the solution to intractable problems through unconventional or seemingly illogical methods.\"" }]),
-      button: "Next."
+      footnote: "*This might be fine for some mathematical problems. However, life is ambiguous, and the \"right answer\" or solution depends on your point of view, values, resources, etc.", button: "Next."
     }),
     Object.freeze({
       kicker: "", title: "",
-      body: Object.freeze([{ type: "p", text: "In BrainSail, anytime you hit a \"brainstorm\" with your boat, we apply a widely used lateral thinking tool, the random word technique, to help you stimulate new ideas for the problem. Are you ready to save the princess?" }]),
-      button: "Start."
+      body: Object.freeze([{ type: "p", text: "In BrainSail, anytime you hit a \"brainstorm\" with your boat, you'll apply a widely used lateral thinking tool, the random word technique, to help you stimulate a new idea for the problem. Are you ready to save the princess?" }]),
+      button: "Start.", icons: true
     })
   ]);
 
@@ -149,7 +154,7 @@
   };
   const uniqueScreens = [...new Set(Object.values(screens))];
   const els = {
-    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
+    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
   const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
 
@@ -657,8 +662,10 @@
   const INTRO_WORD_MS = Math.round(1000 / 3.5);
   const INTRO_ICONS = Object.freeze({
     sail: Object.freeze({ symbol: "#bs-boat", viewBox: "0 0 90 80", label: "hero in boat" }),
+    boat: Object.freeze({ symbol: "#bs-boat", viewBox: "0 0 90 80", label: "hero in boat" }),
     princess: Object.freeze({ symbol: "#bs-princess-island", viewBox: "0 0 120 92", label: "princess on island" }),
-    brainstorm: Object.freeze({ symbol: "#bs-cloud", viewBox: "0 0 160 120", label: "angry brainstorm cloud" })
+    brainstorm: Object.freeze({ symbol: "#bs-cloud", viewBox: "0 0 160 120", label: "angry brainstorm cloud" }),
+    idea: Object.freeze({ symbol: "#bs-light-bulb", viewBox: "0 0 72 88", label: "light bulb" })
   });
   function clearIntroTimers() { intro.timers.forEach((timer) => window.clearTimeout(timer)); intro.timers.length = 0; }
   function makeIntroIcon(icon) {
@@ -683,12 +690,14 @@
     clearIntroTimers(); intro.index = index; intro.reading = false; intro.complete = false; intro.words = []; intro.nextWord = 0;
     const data = INTRO_WINDOWS[index]; els.introKicker.replaceChildren(); els.introTitle.replaceChildren(); els.introBody.replaceChildren();
     els.introKicker.hidden = !data.kicker; els.introTitle.hidden = !data.title;
+    const showSketch = Boolean(data.sketch && SHOW_OSBORN_SKETCH); els.osbornSketch.hidden = !showSketch; screens[STATES.READY].classList.toggle("has-osborn-sketch", showSketch);
+    els.introFootnote.hidden = !data.footnote; els.introFootnote.textContent = data.footnote || "";
     if (data.kicker) appendReadAlongText(els.introKicker, data.kicker);
     if (data.title) appendReadAlongText(els.introTitle, data.title);
     data.body.forEach((item) => {
       if (item.type === "list") {
-        const list = document.createElement("ol"); item.items.forEach((text) => { const li = document.createElement("li"); appendReadAlongText(li, text); list.appendChild(li); }); els.introBody.appendChild(list);
-      } else { const paragraph = document.createElement("p"); appendReadAlongText(paragraph, item.text, index === 0 ? INTRO_ICONS : null); els.introBody.appendChild(paragraph); }
+        const list = document.createElement("ol"); item.items.forEach((text, itemIndex) => { const li = document.createElement("li"); if (item.highlights && item.highlights.includes(itemIndex)) li.classList.add("marker-highlight"); appendReadAlongText(li, text); list.appendChild(li); }); els.introBody.appendChild(list);
+      } else { const paragraph = document.createElement("p"); if (item.className) paragraph.className = item.className; appendReadAlongText(paragraph, item.text, data.icons ? INTRO_ICONS : null); els.introBody.appendChild(paragraph); }
     });
     els.introTitle.classList.toggle("intro-title-long", index === 3);
     els.introFullText.textContent = introFullText(data); els.introButton.textContent = data.button; els.introButton.disabled = false;

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=revision-2-polish">
+  <link rel="stylesheet" href="style.css?v=revision-2-polish-2">
 </head>
 <body>
   <!-- Artwork copied from Part 6 of brainsail-proposal/index.html. -->
@@ -102,6 +102,15 @@
         <use href="#bs-palm" x="9" y="15" width="42" height="55"/>
         <use href="#bs-princess" x="59" y="7" width="50" height="76"/>
       </symbol>
+      <symbol id="bs-light-bulb" viewBox="0 0 72 88">
+        <g stroke="#1B1B1B" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 35 C20 16 51 10 57 31 C60 42 51 48 47 55 L28 55 C25 48 20 44 20 35 Z" fill="#F7D154" stroke-width="4"/>
+          <path d="M29 56 L47 56 L45 68 L31 68 Z" fill="#FBF8F1" stroke-width="4"/>
+          <path d="M32 62 L45 62 M33 70 L43 70" fill="none" stroke-width="3"/>
+          <path d="M35 54 C34 46 31 39 29 34 M40 54 C41 45 45 38 48 33" fill="none" stroke-width="2.4"/>
+          <path d="M37 5 L37 12 M11 16 L17 22 M63 16 L57 22 M6 39 L14 39 M66 39 L59 39" fill="none" stroke-width="3.5"/>
+        </g>
+      </symbol>
     </defs>
   </svg>
 
@@ -109,11 +118,18 @@
     <section id="ready-screen" class="screen start-screen" aria-label="BrainSail introduction">
       <span class="revision-label">Revision 2</span>
       <div id="intro-full-text" class="sr-only" aria-live="polite"></div>
+      <figure id="osborn-sketch" class="osborn-sketch" hidden>
+        <div class="osborn-sketch-paper">
+          <img src="assets/alex-osborn-sketch.png" alt="Simple black line sketch of Alex F. Osborn.">
+        </div>
+        <figcaption>Alex F. Osborn <small>Sketch by Christopher von Spitzer.</small></figcaption>
+      </figure>
       <div id="intro-visual" class="intro-visual" aria-hidden="true">
         <p id="intro-kicker" class="eyebrow intro-line"></p>
         <h1 id="intro-title" class="intro-line"></h1>
         <div id="intro-body" class="intro-body"></div>
       </div>
+      <p id="intro-footnote" class="intro-footnote" hidden></p>
       <div class="start-actions">
         <button id="intro-button" class="button button-primary intro-button" type="button">Begin.</button>
         <button id="skip-intro" class="text-button" type="button">Skip intro</button>
@@ -201,7 +217,7 @@
       <button id="brainstorm-example-button" class="button brainstorm-example-button" type="button" hidden>See an example</button>
       <aside id="brainstorm-example-panel" class="brainstorm-example-panel" role="dialog" aria-labelledby="brainstorm-example-title" hidden>
         <div class="brainstorm-example-heading">
-          <h2 id="brainstorm-example-title">How a Brainstorm works</h2>
+          <h2 id="brainstorm-example-title">How the Random Word Lateral Thinking Tool works.</h2>
           <button id="brainstorm-example-close" class="button" type="button">Close</button>
         </div>
         <div class="example-flow example-flow-small">
@@ -318,6 +334,6 @@
   </main>
 
   <script src="banks.js"></script>
-  <script src="game.js?v=revision-2-polish"></script>
+  <script src="game.js?v=revision-2-polish-2"></script>
 </body>
 </html>

@@ -109,7 +109,23 @@ p { margin: 0; }
 .intro-body h2 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4rem); }
 .intro-body ol { margin: .4rem 0 0; padding-left: 1.6rem; }
 .intro-body li { padding-left: .2rem; font-weight: 800; }
+.intro-source { font-size: .92em; font-style: italic; }
+.intro-focus-line { margin-top: 1rem; font-weight: 800; }
+.marker-highlight { width: fit-content; padding: 0 .22em; background: linear-gradient(transparent 18%, rgba(247, 209, 84, .78) 18%, rgba(247, 209, 84, .78) 88%, transparent 88%); }
 .intro-title-long { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.04; }
+.intro-footnote { grid-column: 1 / -1; max-width: 720px; margin: -.35rem 0 .15rem; color: var(--muted); font-size: .82rem; line-height: 1.35; }
+.start-screen.has-osborn-sketch { max-width: 940px; grid-template-columns: minmax(170px, 225px) minmax(0, 1fr); align-items: center; column-gap: clamp(1.5rem, 4vw, 3rem); }
+.start-screen.has-osborn-sketch .osborn-sketch { grid-column: 1; }
+.start-screen.has-osborn-sketch .intro-visual { grid-column: 2; }
+.start-screen.has-osborn-sketch .start-actions,
+.start-screen.has-osborn-sketch .tester-shortcuts,
+.start-screen.has-osborn-sketch .back-link { grid-column: 1 / -1; }
+.osborn-sketch { position: relative; width: min(100%, 220px); margin: 1rem auto; text-align: center; transform: rotate(-1deg); }
+.osborn-sketch-paper { position: relative; padding: .65rem; border: 2px solid rgba(27, 27, 27, .55); background: #f7f2e7; box-shadow: 4px 5px 0 rgba(27, 27, 27, .22); }
+.osborn-sketch-paper::before { content: ""; position: absolute; z-index: 1; top: -13px; left: 50%; width: 76px; height: 25px; background: rgba(231, 199, 124, .68); transform: translateX(-50%) rotate(2deg); }
+.osborn-sketch img { display: block; width: 100%; height: auto; background: #f7f2e7; }
+.osborn-sketch figcaption { margin-top: .65rem; font-family: "Gochi Hand", cursive; font-size: 1.2rem; line-height: 1.05; }
+.osborn-sketch figcaption small { display: block; margin-top: .25rem; font-family: "Nunito", sans-serif; color: var(--muted); font-size: .68rem; font-weight: 700; }
 .read-word {
   display: inline;
   color: #aaa49a;
@@ -614,6 +630,11 @@ body.motion-stopped .fish-splash {
   .paper-card { padding: 18px 14px; box-shadow: 4px 5px 0 var(--ink); }
   .revision-label { top: 2px; right: 2px; }
   .intro-visual { padding-top: 1.25rem; }
+  .start-screen.has-osborn-sketch { grid-template-columns: 1fr; }
+  .start-screen.has-osborn-sketch .osborn-sketch,
+  .start-screen.has-osborn-sketch .intro-visual { grid-column: 1; }
+  .start-screen.has-osborn-sketch .osborn-sketch { width: min(58vw, 172px); margin: 1.2rem auto .35rem; }
+  .start-screen.has-osborn-sketch .intro-visual { padding-top: 0; }
   .intro-title-long { font-size: 1.7rem; }
   .brainstorm-heading { align-items: center; }
   .brainstorm-heading h1 { font-size: 2.35rem; }
