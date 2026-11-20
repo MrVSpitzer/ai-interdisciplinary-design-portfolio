@@ -72,11 +72,23 @@ p { margin: 0; }
 }
 
 .start-screen {
+  position: relative;
   max-width: 760px;
   min-height: min(680px, calc(100vh - 80px));
   display: grid;
   align-content: center;
   gap: 1.2rem;
+}
+
+.revision-label {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 
 .start-screen > p { max-width: 660px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }

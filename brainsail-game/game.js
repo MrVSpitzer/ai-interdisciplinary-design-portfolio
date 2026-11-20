@@ -35,29 +35,29 @@
   /*
    * STORM TUNING DATA
    * All editable geometry, visual sizes, hit sizes, and speeds are in this block.
-   * Coordinates use the 760 × 440 map. Loops use cx/cy/rx/ry; horizontal sweeps
-   * use x1/x2/y/amplitude; vertical sweeps use y1/y2/x/amplitude.
+   * Coordinates use the 760 × 440 map. Every storm follows a smooth oval whose
+   * geometry stays outside island A's safety circle without runtime snapping.
    */
   const STORM_DATA = Object.freeze({
     1: Object.freeze({ visualWidth: 168, visualHeight: 128, hitRadius: 71, paths: Object.freeze([
-      { type: "loop", cx: 242, cy: 220, rx: 194, ry: 180, speed: 0.82, startAngle: 0.25 },
-      { type: "loop", cx: 380, cy: 218, rx: 210, ry: 183, speed: -0.76, startAngle: 2.15 },
-      { type: "loop", cx: 518, cy: 220, rx: 194, ry: 180, speed: 0.88, startAngle: 4.35 }
+      { type: "loop", cx: 500, cy: 218, rx: 170, ry: 178, speed: 0.82, startAngle: 0.25 },
+      { type: "loop", cx: 510, cy: 220, rx: 180, ry: 182, speed: -0.76, startAngle: 2.15 },
+      { type: "loop", cx: 520, cy: 218, rx: 190, ry: 184, speed: 0.88, startAngle: 4.35 }
     ]) }),
     2: Object.freeze({ visualWidth: 176, visualHeight: 134, hitRadius: 80, paths: Object.freeze([
-      { type: "loop", cx: 225, cy: 220, rx: 180, ry: 184, speed: 0.94, startAngle: 0.35 },
-      { type: "loop", cx: 390, cy: 218, rx: 205, ry: 186, speed: -0.88, startAngle: 2.2 },
-      { type: "loop", cx: 555, cy: 220, rx: 180, ry: 184, speed: 1.02, startAngle: 4.25 },
-      { type: "horizontal", x1: 88, x2: 672, y: 220, amplitude: 118, speed: 0.76, startAngle: 1.1 }
+      { type: "loop", cx: 500, cy: 218, rx: 170, ry: 176, speed: 0.94, startAngle: 0.35 },
+      { type: "loop", cx: 510, cy: 220, rx: 180, ry: 184, speed: -0.88, startAngle: 2.2 },
+      { type: "loop", cx: 520, cy: 218, rx: 190, ry: 186, speed: 1.02, startAngle: 4.25 },
+      { type: "loop", cx: 515, cy: 220, rx: 185, ry: 180, speed: 0.76, startAngle: 1.1 }
     ]) }),
     3: Object.freeze({ visualWidth: 180, visualHeight: 138, hitRadius: 61, paths: Object.freeze([
-      { type: "loop", cx: 205, cy: 220, rx: 166, ry: 188, speed: 1.04, startAngle: 0.2 },
-      { type: "loop", cx: 380, cy: 218, rx: 200, ry: 190, speed: -0.98, startAngle: 2.05 },
-      { type: "loop", cx: 555, cy: 220, rx: 166, ry: 188, speed: 1.12, startAngle: 4.4 },
-      { type: "loop", cx: 380, cy: 220, rx: 310, ry: 142, speed: -0.74, startAngle: 5.2 },
-      { type: "horizontal", x1: 72, x2: 688, y: 140, amplitude: 92, speed: 0.88, startAngle: 0.8 },
-      { type: "horizontal", x1: 72, x2: 688, y: 304, amplitude: 88, speed: 0.96, startAngle: 3.5 },
-      { type: "vertical", y1: 54, y2: 386, x: 382, amplitude: 154, speed: 0.86, startAngle: 2.4 }
+      { type: "loop", cx: 500, cy: 218, rx: 170, ry: 178, speed: 1.04, startAngle: 0.2 },
+      { type: "loop", cx: 505, cy: 220, rx: 175, ry: 180, speed: -0.98, startAngle: 2.05 },
+      { type: "loop", cx: 510, cy: 218, rx: 180, ry: 184, speed: 1.12, startAngle: 4.4 },
+      { type: "loop", cx: 515, cy: 220, rx: 185, ry: 188, speed: -0.74, startAngle: 5.2 },
+      { type: "loop", cx: 520, cy: 218, rx: 190, ry: 186, speed: 0.88, startAngle: 0.8 },
+      { type: "loop", cx: 525, cy: 220, rx: 195, ry: 190, speed: 0.96, startAngle: 3.5 },
+      { type: "loop", cx: 530, cy: 218, rx: 200, ry: 194, speed: 0.86, startAngle: 2.4 }
     ]) })
   });
   const LEVELS = Object.freeze({
@@ -114,12 +114,11 @@
 
   /*
    * SOUND VOLUME TUNING
-   * Every gain value lives here. Source gains feed the gentle master gain, so
-   * even overlapping effects remain well below clipping. Sea/rain is roughly
-   * twice the previous level; effects remain clearly louder than ambience.
+   * Every gain value lives here. The master ceiling is twice Revision 1's
+   * ceiling and feeds a compressor/limiter before the speakers.
    */
   const SOUND_VOLUME = Object.freeze({
-    master: 0.32,
+    master: 0.64,
     silenceFloor: 0.0001,
     ambience: 0.036,
     rainProximity: 0.10,
@@ -180,20 +179,29 @@
   function savePreferences() {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch (_) {}
   }
+  if (new URLSearchParams(window.location.search).get("fresh") === "1") {
+    preferences.tutorialSeen = false; preferences.exampleSeen = false; savePreferences();
+    document.body.dataset.freshStart = "true";
+  }
 
   /* Web Audio synthesis only; no audio files are loaded. */
-  const audio = { enabled: false, unlocked: false, ctx: null, master: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, voices: new Set(), jingleTimer: null };
+  const audio = { enabled: false, unlocked: false, ctx: null, master: null, limiter: null, effectsGain: null, timerGain: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, voices: new Set(), jingleTimer: null };
   function countSound(name) { audio.eventCounts[name] = (audio.eventCounts[name] || 0) + 1; document.body.dataset.lastSound = name; document.body.dataset.soundEvents = JSON.stringify(audio.eventCounts); }
   function ensureAudio() {
     if (audio.ctx) return audio.ctx;
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
     const ctx = new AudioContext();
-    const master = ctx.createGain(); master.gain.value = preferences.muted ? 0 : SOUND_VOLUME.master * preferences.volume / 100; master.connect(ctx.destination);
+    const master = ctx.createGain(); master.gain.value = preferences.muted ? 0 : SOUND_VOLUME.master * preferences.volume / 100;
+    const limiter = ctx.createDynamicsCompressor(); limiter.threshold.value = -5; limiter.knee.value = 6; limiter.ratio.value = 18; limiter.attack.value = .003; limiter.release.value = .22;
+    master.connect(limiter); limiter.connect(ctx.destination);
+    const effectsGain = ctx.createGain(); effectsGain.gain.value = [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) ? 0 : 1; effectsGain.connect(master);
+    const timerGain = ctx.createGain(); timerGain.gain.value = 1; timerGain.connect(master);
     const musicMaster = ctx.createGain(); musicMaster.gain.value = SOUND_VOLUME.musicMaster; musicMaster.connect(master);
     const delay = ctx.createDelay(.5); delay.delayTime.value = .19; const delayGain = ctx.createGain(); delayGain.gain.value = SOUND_VOLUME.musicReverb;
     delay.connect(delayGain); delayGain.connect(master);
-    audio.ctx = ctx; audio.master = master; audio.musicMaster = musicMaster; audio.musicDelay = delay; audio.musicDelayGain = delayGain; return ctx;
+    audio.ctx = ctx; audio.master = master; audio.limiter = limiter; audio.effectsGain = effectsGain; audio.timerGain = timerGain; audio.musicMaster = musicMaster; audio.musicDelay = delay; audio.musicDelayGain = delayGain;
+    document.body.dataset.limiter = "threshold:-5,ratio:18"; return ctx;
   }
   const NOTES = Object.freeze({ B2:123.47, D3:146.83, E3:164.81, Fs3:185, A3:220, B3:246.94, Cs4:277.18, D4:293.66, E4:329.63, Fs4:369.99, Gs4:415.3, A4:440, B4:493.88, Cs5:554.37, D5:587.33, E5:659.25, Fs5:739.99, Gs5:830.61, A5:880, B5:987.77 });
   const MUSIC = Object.freeze({
@@ -271,17 +279,17 @@
   }
   function startMusic(theme) {
     if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx || !MUSIC[theme]) return;
-    if (audio.music && audio.music.theme === theme) { setMusicLevel([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) ? SOUND_VOLUME.musicDuck : 1); return; }
+    if (audio.music && audio.music.theme === theme) { setMusicLevel(1); return; }
     const old = audio.music; const bus = ctx.createGain(); const now = ctx.currentTime; bus.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, now); bus.gain.linearRampToValueAtTime(1, now + SOUND_VOLUME.musicCrossfade); bus.connect(audio.musicMaster); bus.connect(audio.musicDelay);
     const player = { theme, bpm: MUSIC[theme].bpm, bus, step: 0, nextTime: now + .06, timer: null }; audio.music = player; runMusicScheduler(); player.timer = window.setInterval(runMusicScheduler, SOUND_VOLUME.musicSchedulerMs);
     if (old) { clearInterval(old.timer); old.bus.gain.cancelScheduledValues(now); old.bus.gain.setValueAtTime(old.bus.gain.value, now); old.bus.gain.linearRampToValueAtTime(SOUND_VOLUME.silenceFloor, now + SOUND_VOLUME.musicCrossfade); window.setTimeout(() => { try { old.bus.disconnect(); } catch (_) {} }, (SOUND_VOLUME.musicCrossfade + .1) * 1000); }
     document.body.dataset.musicTheme = theme; document.body.dataset.musicLoopSeconds = musicLoopSeconds(theme).toFixed(3); document.body.dataset.musicForm = MUSIC[theme].form; document.body.dataset.musicScheduler = "running";
-    setMusicLevel([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) ? SOUND_VOLUME.musicDuck : 1);
+    setMusicLevel(1);
   }
   function syncMusicForState() {
-    if (!audio.enabled || game.state === STATES.PAUSED) { stopMusic(); return; }
+    if (!audio.enabled || game.state === STATES.PAUSED || [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) { stopMusic(.02); return; }
     startMusic([STATES.READY, STATES.EXAMPLE].includes(game.state) ? "menu" : "sailing");
-    setMusicLevel([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) ? SOUND_VOLUME.musicDuck : 1);
+    setMusicLevel(1);
   }
   function fadeMusicForJingle(holdMilliseconds = 1500) {
     if (!audio.music) return; setMusicLevel(0, SOUND_VOLUME.musicJingleFade); clearTimeout(audio.jingleTimer); audio.jingleTimer = window.setTimeout(() => { if (audio.enabled && game.state !== STATES.PAUSED) setMusicLevel(1, SOUND_VOLUME.musicJingleFade); }, holdMilliseconds);
@@ -293,7 +301,7 @@
     oscillator.type = options.type || "sine"; oscillator.frequency.setValueAtTime(frequency, when);
     if (options.endFrequency) oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, when + duration);
     gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.exponentialRampToValueAtTime(options.gain || SOUND_VOLUME.defaultTone, when + 0.018);
-    gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration); oscillator.connect(gain); gain.connect(audio.master);
+    gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration); oscillator.connect(gain); gain.connect(options.bus === "timer" ? audio.timerGain : audio.effectsGain);
     oscillator.start(when); oscillator.stop(when + duration + 0.03);
   }
   function noise(duration, options = {}) {
@@ -302,15 +310,15 @@
     const frames = Math.max(1, Math.floor(ctx.sampleRate * duration)); const buffer = ctx.createBuffer(1, frames, ctx.sampleRate); const data = buffer.getChannelData(0);
     for (let i = 0; i < frames; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
     const source = ctx.createBufferSource(); source.buffer = buffer; const filter = ctx.createBiquadFilter(); filter.type = options.filter || "lowpass"; filter.frequency.value = options.frequency || 480;
-    const gain = ctx.createGain(); gain.gain.value = options.gain || SOUND_VOLUME.defaultNoise; source.connect(filter); filter.connect(gain); gain.connect(audio.master); source.start();
+    const gain = ctx.createGain(); gain.gain.value = options.gain || SOUND_VOLUME.defaultNoise; source.connect(filter); filter.connect(gain); gain.connect(options.bus === "timer" ? audio.timerGain : audio.effectsGain); source.start();
   }
   function playSound(name, options = {}) {
-    if (!audio.enabled) return; countSound(name);
+    if (!audio.enabled || ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) && name !== "tick")) return; countSound(name);
     if (name === "stormHit") tone(210, .42, { type: "sine", endFrequency: 82, gain: SOUND_VOLUME.stormBloop });
     if (name === "tick") {
       const urgent = Boolean(options.urgent); const frequency = urgent ? SOUND_VOLUME.urgentTickFrequency : SOUND_VOLUME.clockTickFrequency;
-      tone(frequency, .052, { type: "sine", gain: urgent ? SOUND_VOLUME.urgentTickTone : SOUND_VOLUME.clockTickTone });
-      noise(.026, { filter: "bandpass", frequency: frequency * 1.7, gain: urgent ? SOUND_VOLUME.urgentTickNoise : SOUND_VOLUME.clockTickNoise });
+      tone(frequency, .052, { type: "sine", gain: urgent ? SOUND_VOLUME.urgentTickTone : SOUND_VOLUME.clockTickTone, bus: "timer" });
+      noise(.026, { filter: "bandpass", frequency: frequency * 1.7, gain: urgent ? SOUND_VOLUME.urgentTickNoise : SOUND_VOLUME.clockTickNoise, bus: "timer" });
     }
     if (name === "yes") { [523, 659, 784].forEach((f, i) => tone(f, .34, { type: "sine", gain: SOUND_VOLUME.chime, delay: i * .11 })); }
     if (name === "sink") tone(620, .72, { type: "triangle", endFrequency: 105, gain: SOUND_VOLUME.whistle });
@@ -323,13 +331,13 @@
     filter.type = "lowpass"; filter.frequency.setValueAtTime(1100, when); filter.frequency.linearRampToValueAtTime(3400, when + .08); filter.frequency.exponentialRampToValueAtTime(1500, when + duration);
     gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(gainValue, when + .045); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
     [-SOUND_VOLUME.trumpetDetune, 0, SOUND_VOLUME.trumpetDetune].forEach((detune) => { const oscillator = ctx.createOscillator(); oscillator.type = "sawtooth"; oscillator.frequency.value = frequency; oscillator.detune.value = detune; oscillator.connect(filter); oscillator.start(when); oscillator.stop(when + duration + .03); });
-    filter.connect(gain); gain.connect(audio.master);
+    filter.connect(gain); gain.connect(audio.effectsGain);
   }
   function celebrationNoise(delay, duration, gainValue, frequency = 900) {
     if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx) return; const frames = Math.max(1, Math.floor(ctx.sampleRate * duration)); const buffer = ctx.createBuffer(1, frames, ctx.sampleRate); const data = buffer.getChannelData(0);
     for (let i = 0; i < frames; i += 1) data[i] = (Math.random() * 2 - 1) * (.55 + Math.random() * .45);
     const source = ctx.createBufferSource(); const filter = ctx.createBiquadFilter(); const gain = ctx.createGain(); const when = ctx.currentTime + delay; source.buffer = buffer; filter.type = "bandpass"; filter.frequency.value = frequency; filter.Q.value = .55;
-    gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(gainValue, when + .08); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration); source.connect(filter); filter.connect(gain); gain.connect(audio.master); source.start(when); source.stop(when + duration + .02);
+    gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(gainValue, when + .08); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration); source.connect(filter); filter.connect(gain); gain.connect(audio.effectsGain); source.start(when); source.stop(when + duration + .02);
   }
   function playCelebration(grand = false) {
     if (!audio.enabled) return; countSound(grand ? "gameFanfare" : "levelFanfare"); const hold = grand ? 7200 : 3800; fadeMusicForJingle(hold);
@@ -354,8 +362,14 @@
   }
   function stopAmbient() { if (audio.ambient) { try { audio.ambient.stop(); } catch (_) {} } audio.ambient = null; audio.ambientGain = null; document.body.dataset.ambient = "stopped"; }
   function stopLoops() { stopAmbient(); }
+  function syncEffectMix() {
+    if (!audio.effectsGain || !audio.ctx) return;
+    const challengeOpen = [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state);
+    audio.effectsGain.gain.setTargetAtTime(challengeOpen ? 0 : 1, audio.ctx.currentTime, .008);
+    document.body.dataset.effectsMix = challengeOpen ? "timer-only" : "full";
+  }
   function syncSoundForState() {
-    stopLoops(); if (!audio.enabled) { stopMusic(); return; }
+    stopLoops(); syncEffectMix(); if (!audio.enabled) { stopMusic(); return; }
     if (game.state === STATES.SAILING) startAmbient();
     syncMusicForState();
   }
@@ -364,11 +378,13 @@
     document.querySelectorAll(".mute-button").forEach((button) => { button.textContent = preferences.muted ? "Unmute" : "Mute"; button.setAttribute("aria-pressed", String(preferences.muted)); });
     document.body.dataset.soundEnabled = String(audio.enabled && !preferences.muted);
     document.body.dataset.volume = String(preferences.volume);
+    document.body.dataset.muted = String(preferences.muted);
   }
   function applyMasterVolume() {
     if (!audio.master || !audio.ctx) return;
     const target = preferences.muted ? 0 : SOUND_VOLUME.master * preferences.volume / 100;
     audio.master.gain.setTargetAtTime(target, audio.ctx.currentTime, .035);
+    document.body.dataset.masterGain = target.toFixed(3);
   }
   function setSoundEnabled(enabled) {
     audio.enabled = Boolean(enabled) && !preferences.muted;
@@ -417,19 +433,7 @@
     els.crabLayer.dataset.level = String(game.level);
   }
   function stormPoint(path, phase) {
-    if (path.type === "loop") return { x: path.cx + Math.cos(phase) * path.rx, y: path.cy + Math.sin(phase) * path.ry };
-    const wave = Math.sin(phase), cross = Math.sin(phase * 2 + 0.7);
-    if (path.type === "horizontal") return { x: path.x1 + ((wave + 1) / 2) * (path.x2 - path.x1), y: path.y + cross * path.amplitude };
-    return { x: path.x + cross * path.amplitude, y: path.y1 + ((wave + 1) / 2) * (path.y2 - path.y1) };
-  }
-  function keepStormOutsideStart(point, tuning) {
-    const cloudRadius = Math.max(tuning.visualWidth, tuning.visualHeight) / 2;
-    const minimumDistance = START_SAFE_ZONE.radius + cloudRadius;
-    const dx = point.x - START_SAFE_ZONE.x, dy = point.y - START_SAFE_ZONE.y;
-    const currentDistance = Math.hypot(dx, dy);
-    if (currentDistance >= minimumDistance) return point;
-    const scale = minimumDistance / (currentDistance || 1);
-    return { x: START_SAFE_ZONE.x + dx * scale, y: START_SAFE_ZONE.y + dy * scale };
+    return { x: path.cx + Math.cos(phase) * path.rx, y: path.cy + Math.sin(phase) * path.ry };
   }
   function createStorms() {
     els.stormLayer.replaceChildren(); const tuning = LEVELS[game.level].storms;
@@ -441,9 +445,8 @@
     }); positionStorms();
   }
   function positionStorms() {
-    const tuning = LEVELS[game.level].storms;
     game.storms.forEach((storm) => {
-      const p = keepStormOutsideStart(stormPoint(storm.path, storm.phase), tuning);
+      const p = stormPoint(storm.path, storm.phase);
       storm.x = p.x; storm.y = p.y; storm.element.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
     });
   }
@@ -544,9 +547,9 @@
   function finishClock() { game.remainingSeconds = 0; els.clock.textContent = "0:00"; showAnswerQuestion(MESSAGES.timeUp); }
   function finishIdeaEarly() { if (![STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) || game.answering || game.remainingSeconds <= 0 || els.ideaBox.value.length === 0 || (game.state === STATES.BRAINSTORM && !game.selectedWord)) return; showAnswerQuestion(MESSAGES.done); }
   function calmCurrentStorm() {
-    playSound("yes"); if (game.challengeType === STATES.LUCKY) { completeLevel(); return; }
+    if (game.challengeType === STATES.LUCKY) { completeLevel(); return; }
     const storm = game.storms.find((s) => s.id === game.currentStormId); if (!storm) return; storm.active = false; storm.element.classList.add("is-calmed"); game.calmed += 1; updateLabels();
-    const dx = game.boat.x - storm.x, dy = game.boat.y - storm.y, magnitude = Math.hypot(dx, dy) || 1; game.boat.x = clamp(game.boat.x + dx / magnitude * 62, MAP.minX, MAP.maxX); game.boat.y = clamp(game.boat.y + dy / magnitude * 62, MAP.minY, MAP.maxY); setBoatPosition(); game.graceUntil = performance.now() + GRACE_MS; game.currentStormId = null; els.sailingMessage.textContent = MESSAGES.stormCalmed; showState(STATES.SAILING); requestAnimationFrame(() => els.seaMap.focus({ preventScroll: true }));
+    const dx = game.boat.x - storm.x, dy = game.boat.y - storm.y, magnitude = Math.hypot(dx, dy) || 1; game.boat.x = clamp(game.boat.x + dx / magnitude * 62, MAP.minX, MAP.maxX); game.boat.y = clamp(game.boat.y + dy / magnitude * 62, MAP.minY, MAP.maxY); setBoatPosition(); game.graceUntil = performance.now() + GRACE_MS; game.currentStormId = null; els.sailingMessage.textContent = MESSAGES.stormCalmed; showState(STATES.SAILING); playSound("yes"); requestAnimationFrame(() => els.seaMap.focus({ preventScroll: true }));
   }
   function sinkBoat() { els.sunkMessage.textContent = game.challengeType === STATES.LUCKY ? MESSAGES.luckyFailed : MESSAGES.boatSunk; showState(STATES.SUNK); playSound("sink"); requestAnimationFrame(() => els.tryAgainButton.focus({ preventScroll: true })); }
   function completeLevel() {
@@ -558,7 +561,8 @@
   function resumeGame() { if (game.state !== STATES.PAUSED || !game.pauseSource) return; const prior = game.pauseSource; game.pauseSource = null; game.lastFrameTime = performance.now(); showState(prior); resumeAllSound(); requestAnimationFrame(() => (prior === STATES.SAILING ? els.seaMap : els.ideaBox).focus({ preventScroll: true })); }
   function playAgain() { game.level = 1; resetLevel(); showState(STATES.READY); }
 
-  const tutorial = { open: false, firstPlay: false, ready: false, steps: 0, x: 120, y: 70, timers: [], returnState: STATES.READY };
+  const tutorial = { open: false, after: "replay", ready: false, steps: 0, x: 120, y: 70, timers: [], returnState: STATES.READY };
+  const exampleFlow = { startLevelAfter: false, returnState: STATES.READY };
   function clearTutorialTimers() { tutorial.timers.forEach((timer) => window.clearTimeout(timer)); tutorial.timers.length = 0; }
   function setTutorialGhost() { els.tutorialGhost.setAttribute("transform", `translate(${tutorial.x} ${tutorial.y})`); }
   function moveTutorialGhost(direction) {
@@ -589,32 +593,40 @@
     });
     tutorial.timers.push(window.setTimeout(makeTutorialInteractive, 320 + sequence.length * 620));
   }
-  function showBrainstormExample() { showState(STATES.EXAMPLE); requestAnimationFrame(() => els.exampleGotIt.focus({ preventScroll: true })); }
+  function showBrainstormExample(returnState = STATES.READY, startLevelAfter = false) {
+    exampleFlow.returnState = returnState; exampleFlow.startLevelAfter = startLevelAfter;
+    showState(STATES.EXAMPLE); requestAnimationFrame(() => els.exampleGotIt.focus({ preventScroll: true }));
+  }
   function finishTutorial() {
     if (!tutorial.open) return;
-    const continueToExample = tutorial.firstPlay;
+    const after = tutorial.after, returnState = tutorial.returnState;
     clearTutorialTimers(); tutorial.open = false; tutorial.ready = false; els.tutorial.hidden = true; els.tutorial.classList.remove("is-ready");
     preferences.tutorialSeen = true; savePreferences();
-    if (continueToExample) showBrainstormExample();
-    else if (tutorial.returnState === STATES.SAILING) requestAnimationFrame(() => els.seaMap.focus({ preventScroll: true }));
-    else requestAnimationFrame(() => els.startButton.focus({ preventScroll: true }));
+    if (after === "replay") { showBrainstormExample(returnState, false); return; }
+    if (!preferences.exampleSeen) { showBrainstormExample(STATES.READY, true); return; }
+    startLevel(1);
   }
   function tutorialStep(direction) {
     if (!tutorial.open || !tutorial.ready) return;
     moveTutorialGhost(direction); tutorial.steps += 1; els.tutorialStatus.textContent = `${tutorial.steps} of 3 practice steps`;
     if (tutorial.steps >= 3) { els.tutorialStatus.textContent = "Ready to sail!"; tutorial.timers.push(window.setTimeout(finishTutorial, reducedMotion.matches ? 0 : 260)); }
   }
-  function openSailingTutorial(firstPlay = false) {
-    clearTutorialTimers(); tutorial.open = true; tutorial.firstPlay = firstPlay; tutorial.ready = false; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.returnState = game.state;
+  function openSailingTutorial(after = "replay") {
+    clearTutorialTimers(); tutorial.open = true; tutorial.after = after; tutorial.ready = false; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.returnState = game.state;
     setTutorialGhost(); els.tutorial.classList.remove("is-ready"); els.tutorialStatus.textContent = "Watch the boat follow the arrows."; els.tutorial.hidden = false;
     requestAnimationFrame(() => els.skipTutorial.focus({ preventScroll: true })); runTutorialDemo();
   }
   function beginLevelOne() {
-    if (!preferences.tutorialSeen) { openSailingTutorial(true); return; }
-    if (!preferences.exampleSeen) { showBrainstormExample(); return; }
+    if (!preferences.tutorialSeen) { openSailingTutorial("initial"); return; }
+    if (!preferences.exampleSeen) { showBrainstormExample(STATES.READY, true); return; }
     startLevel(1);
   }
-  function completeExample() { preferences.exampleSeen = true; savePreferences(); startLevel(1); }
+  function completeExample() {
+    preferences.exampleSeen = true; savePreferences();
+    if (exampleFlow.startLevelAfter) { startLevel(1); return; }
+    showState(exampleFlow.returnState);
+    requestAnimationFrame(() => (exampleFlow.returnState === STATES.SAILING ? els.seaMap : els.startButton).focus({ preventScroll: true }));
+  }
 
   function updateFrame(now) {
     if (!game.lastFrameTime) game.lastFrameTime = now; const elapsed = Math.min((now - game.lastFrameTime) / 1000, 0.1); game.lastFrameTime = now;
@@ -634,7 +646,7 @@
   els.startButton.addEventListener("click", beginLevelOne); document.querySelectorAll(".skip-level").forEach((button) => button.addEventListener("click", () => startLevel(Number(button.dataset.level))));
   document.querySelectorAll(".volume-slider").forEach((slider) => slider.addEventListener("input", () => setVolume(slider.value)));
   document.querySelectorAll(".mute-button").forEach((button) => button.addEventListener("click", toggleMute));
-  document.querySelectorAll(".how-to-sail-link").forEach((button) => button.addEventListener("click", () => openSailingTutorial(false)));
+  document.querySelectorAll(".how-to-sail-link").forEach((button) => button.addEventListener("click", () => openSailingTutorial("replay")));
   document.querySelectorAll(".tutorial-input").forEach((button) => button.addEventListener("click", () => tutorialStep(button.dataset.direction)));
   els.skipTutorial.addEventListener("click", finishTutorial); els.exampleGotIt.addEventListener("click", completeExample);
   byId("hear-menu-theme").addEventListener("click", () => { if (audio.enabled) startMusic("menu"); });
@@ -662,10 +674,10 @@
     getState: () => ({ state: game.state, level: game.level, stormCount: game.storms.length, activeStorms: game.storms.filter((s) => s.active).length, stormsStarted: game.stormsStarted, boat: { ...game.boat }, calmed: game.calmed, stormHits: game.stormHits, seconds: Math.ceil(game.remainingSeconds), selectedWord: game.selectedWord, answering: game.answering, tutorialOpen: tutorial.open }),
     startLevel, openBrainstorm: (id = 0) => openBrainstorm(id), reachGoal: (withHit = true) => { game.stormHits = withHit ? 1 : 0; Object.assign(game.boat, MAP.goal); setBoatPosition(); checkSailingEvents(performance.now()); }, expireClock: () => { if ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) finishClock(); }, setIdea: (text) => { els.ideaBox.value = text; els.ideaBox.dispatchEvent(new Event("input", { bubbles: true })); }, stormData: STORM_DATA,
     forceLightning: () => { game.nextLightningAt = game.visualTime; }, forceFish: (color) => { if (game.fish) { game.fish.element.remove(); game.fish = null; } launchFish(color); },
-    getPolishState: () => ({ visualTime: game.visualTime, lightning: game.storms.filter((s) => s.element.classList.contains("is-striking")).length, fishColor: game.fish && game.fish.color, soundEnabled: audio.enabled, audioState: audio.ctx ? audio.ctx.state : "not-created", volume: preferences.volume, muted: preferences.muted, masterGain: audio.master ? audio.master.gain.value : null, soundEvents: { ...audio.eventCounts } }),
+    getPolishState: () => ({ visualTime: game.visualTime, lightning: game.storms.filter((s) => s.element.classList.contains("is-striking")).length, fishColor: game.fish && game.fish.color, soundEnabled: audio.enabled, audioState: audio.ctx ? audio.ctx.state : "not-created", volume: preferences.volume, muted: preferences.muted, masterGain: audio.master ? audio.master.gain.value : null, limiter: audio.limiter ? { threshold: audio.limiter.threshold.value, ratio: audio.limiter.ratio.value } : null, effectsGain: audio.effectsGain ? audio.effectsGain.gain.value : null, timerGain: audio.timerGain ? audio.timerGain.gain.value : null, soundEvents: { ...audio.eventCounts } }),
     getStormPositions: () => game.storms.map((storm) => ({ id: storm.id, x: storm.x, y: storm.y, phase: storm.phase, active: storm.active })),
-    getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial(false), completeTutorial: finishTutorial,
-    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music && MUSIC[audio.music.theme].form, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") })
+    getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial("replay"), completeTutorial: finishTutorial,
+    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") })
   });
   updateSoundControls(); showState(STATES.READY); requestAnimationFrame(updateFrame);
 }());
