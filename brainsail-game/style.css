@@ -63,6 +63,16 @@ h1, h2, .clock {
 h1 { font-size: clamp(2.8rem, 9vw, 5.5rem); }
 p { margin: 0; }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  clip-path: inset(50%) !important;
+}
+
 .eyebrow {
   margin-bottom: .45rem;
   font-size: .78rem;
@@ -92,6 +102,22 @@ p { margin: 0; }
 }
 
 .start-screen > p { max-width: 660px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }
+
+.intro-visual { max-width: 720px; }
+.intro-line, .intro-body p, .intro-body li { margin-bottom: .8rem; }
+.intro-body { max-width: 690px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }
+.intro-body h2 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4rem); }
+.intro-body ol { margin: .4rem 0 0; padding-left: 1.6rem; }
+.intro-body li { padding-left: .2rem; font-weight: 800; }
+.read-word {
+  display: inline;
+  color: #aaa49a;
+  opacity: .52;
+  transition: color .16s ease, opacity .16s ease, transform .16s ease;
+}
+.read-word.is-lit { color: var(--ink); opacity: 1; text-shadow: 0 1px 0 rgba(247, 209, 84, .35); }
+.intro-button.is-dim { background: var(--paper); opacity: .45; box-shadow: 2px 3px 0 var(--ink); }
+.intro-button.is-lit { background: var(--sun); opacity: 1; animation: intro-button-ready .28s ease-out both; }
 
 .start-actions {
   display: flex;
@@ -335,6 +361,21 @@ p { margin: 0; }
 }
 
 #brainstorm-instructions { max-width: 780px; margin-bottom: 1.2rem; font-weight: 700; }
+.brainstorm-example-button { margin: -.35rem 0 1rem; }
+.brainstorm-example-panel {
+  margin: 0 0 1.25rem;
+  padding: 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 9px 6px 11px 7px;
+  background: #fffef9;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+.brainstorm-example-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; }
+.brainstorm-example-heading h2 { font-size: clamp(1.9rem, 5vw, 3rem); }
+.brainstorm-example-heading .button { min-width: 70px; padding: .45rem .7rem; }
+.example-flow-small { margin: 0; }
+.example-flow-small article { padding: .75rem; }
+.example-flow-small article p { font-size: 1.08rem; }
 .problem-block {
   margin: 1rem 0;
   padding: 1rem;
@@ -500,6 +541,10 @@ body.motion-stopped .fish-splash {
   from { opacity: 0; transform: perspective(700px) rotateX(-3deg) translateY(7px); }
   to { opacity: 1; transform: perspective(700px) rotateX(0) translateY(0); }
 }
+@keyframes intro-button-ready {
+  from { transform: scale(.97) rotate(-.5deg); }
+  to { transform: scale(1) rotate(0); }
+}
 @keyframes drift-far {
   0% { transform: translate(0, 0); }
   50% { transform: translate(63px, 5px); }
@@ -562,6 +607,8 @@ body.motion-stopped .fish-splash {
   .sea-map { border-width: 3px; box-shadow: 4px 5px 0 var(--ink); }
   .sailing-message { font-size: .88rem; }
   .paper-card { padding: 18px 14px; box-shadow: 4px 5px 0 var(--ink); }
+  .revision-label { top: 2px; right: 2px; }
+  .intro-visual { padding-top: 1.25rem; }
   .brainstorm-heading { align-items: center; }
   .brainstorm-heading h1 { font-size: 2.35rem; }
   .clock { min-width: 84px; font-size: 2rem; }
@@ -589,5 +636,7 @@ body.motion-stopped .fish-splash {
   .water-layer-near { animation: drift-near 28s linear infinite !important; }
   .storm-art, .boat-art, .princess-art, .help-bubble, .crab-claw { animation: none !important; }
   #tutorial-ghost-boat, .tutorial-control { transition: none !important; }
+  .read-word { transform: none !important; }
+  .intro-button.is-lit { animation: none !important; }
   .fish { display: none; }
 }
