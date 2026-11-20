@@ -171,6 +171,25 @@ p { margin: 0; }
 .sound-switch input:checked + .switch-track span { transform: translateX(22px); }
 .sound-switch input:focus-visible + .switch-track { outline: 4px solid var(--sun); outline-offset: 4px; }
 
+.volume-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem .85rem;
+}
+.volume-controls label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .55rem;
+  font-size: .88rem;
+  font-weight: 800;
+}
+.volume-slider { width: clamp(110px, 18vw, 170px); accent-color: var(--sun); cursor: pointer; }
+.volume-slider:focus-visible { outline: 4px solid var(--sun); outline-offset: 3px; }
+.mute-button { min-width: 76px; padding: .45rem .7rem; }
+.volume-controls-brainstorm { width: fit-content; margin: -.45rem 0 1rem auto; }
+
 .play-header {
   display: flex;
   justify-content: space-between;
@@ -372,6 +391,69 @@ label[for="idea-box"] { display: block; margin-bottom: .35rem; font-weight: 800;
 .time-up-panel > p { margin-bottom: 1rem; font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 800; }
 .answer-buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
 
+.example-screen { max-width: 900px; margin: clamp(20px, 7vh, 72px) auto 0; }
+.example-screen h1 { margin-bottom: 1.5rem; font-size: clamp(2.6rem, 7vw, 4.8rem); }
+.example-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, .7fr) auto minmax(0, 1.35fr);
+  align-items: stretch;
+  gap: .7rem;
+  margin: 1rem 0 1.5rem;
+}
+.example-flow article {
+  padding: 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 7px 11px 6px 10px;
+  background: var(--paper-dark);
+}
+.example-flow article:nth-of-type(2) { background: var(--sun); transform: rotate(-1deg); }
+.example-flow article span { font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.example-flow article p { margin-top: .45rem; font-family: "Gochi Hand", cursive; font-size: 1.35rem; line-height: 1.15; }
+.example-arrow { align-self: center; font-family: "Gochi Hand", cursive; font-size: 2.5rem; }
+
+.tutorial-overlay {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 18px;
+  background: rgba(27, 27, 27, .68);
+}
+.tutorial-overlay[hidden] { display: none; }
+.tutorial-card { width: min(100%, 700px); max-height: calc(100vh - 36px); overflow: auto; }
+.tutorial-card h1 { font-size: clamp(2.8rem, 8vw, 4.8rem); }
+.tutorial-status { margin: .7rem 0 1rem; font-weight: 800; }
+.tutorial-demo { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 1rem; }
+.tutorial-keys, .tutorial-touch-controls, .tutorial-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  justify-content: center;
+  gap: 7px;
+}
+.tutorial-control {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 6px 9px 5px 8px;
+  background: var(--paper);
+  box-shadow: 2px 3px 0 var(--ink);
+  font-size: 1.65rem;
+  font-weight: 800;
+  transition: transform .16s ease, background .16s ease;
+}
+.tutorial-control.is-active { background: var(--sun); transform: translate(2px, 2px) scale(1.08); box-shadow: 0 1px 0 var(--ink); }
+.tutorial-touch-controls { display: none; }
+.tutorial-sea { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 8px 12px 7px 10px; background: var(--sea); }
+#tutorial-ghost-boat { transition: transform .28s ease; }
+.tutorial-actions { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.tutorial-inputs { visibility: hidden; }
+.tutorial-overlay.is-ready .tutorial-inputs { visibility: visible; }
+.tutorial-inputs .direction-button { width: 48px; height: 48px; }
+
 .end-screen {
   max-width: 760px;
   margin: clamp(20px, 8vh, 90px) auto 0;
@@ -475,7 +557,18 @@ body.motion-stopped .fish-splash {
   .word-card { padding: .45rem .25rem; font-size: 1.35rem; }
   .answer-buttons { display: grid; grid-template-columns: 1fr; }
   .answer-buttons .button { width: 100%; }
+  .volume-controls { width: 100%; justify-content: space-between; }
+  .volume-controls-brainstorm { margin: 0 0 1rem; }
+  .example-flow { grid-template-columns: 1fr; }
+  .example-arrow { justify-self: center; transform: rotate(90deg); }
+  .tutorial-demo { grid-template-columns: 1fr; }
+  .tutorial-sea { max-height: 150px; }
   .about-draft-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px), (hover: none) and (pointer: coarse) {
+  .tutorial-keys { display: none; }
+  .tutorial-touch-controls { display: grid; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -483,5 +576,6 @@ body.motion-stopped .fish-splash {
   .water-layer-far { animation: drift-far 40s linear infinite !important; }
   .water-layer-near { animation: drift-near 28s linear infinite !important; }
   .storm-art, .boat-art, .princess-art, .help-bubble, .crab-claw { animation: none !important; }
+  #tutorial-ghost-boat, .tutorial-control { transition: none !important; }
   .fish { display: none; }
 }

@@ -107,11 +107,11 @@
       <p id="start-copy-two"></p>
       <div class="start-actions">
         <button id="start-button" class="button button-primary" type="button">Start</button>
-        <label class="sound-switch">
-          <span id="sound-label">Sound: Off</span>
-          <input id="sound-toggle" type="checkbox" role="switch" aria-label="Sound">
-          <span class="switch-track" aria-hidden="true"><span></span></span>
-        </label>
+        <button class="text-button how-to-sail-link" type="button">How to sail</button>
+        <div class="volume-controls" aria-label="Sound controls">
+          <label>Volume <input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Sound volume"></label>
+          <button class="button mute-button" type="button" aria-pressed="false">Mute</button>
+        </div>
       </div>
       <div class="tester-shortcuts" aria-label="Tester shortcuts">
         <span>For testers</span>
@@ -168,11 +168,11 @@
       <div class="map-actions">
         <button id="pause-button" class="button" type="button">Pause</button>
         <button id="restart-button" class="button" type="button">Restart</button>
-        <label class="sound-switch sea-sound-switch">
-          <span id="sea-sound-label">Sound: Off</span>
-          <input id="sea-sound-toggle" type="checkbox" role="switch" aria-label="Sound on sea map">
-          <span class="switch-track" aria-hidden="true"><span></span></span>
-        </label>
+        <button class="text-button how-to-sail-link" type="button">How to sail</button>
+        <div class="volume-controls" aria-label="Sound controls">
+          <label>Volume <input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Sound volume"></label>
+          <button class="button mute-button" type="button" aria-pressed="false">Mute</button>
+        </div>
       </div>
     </section>
 
@@ -183,6 +183,10 @@
           <h1 id="brainstorm-title"></h1>
         </div>
         <div id="clock" class="clock" role="timer" aria-live="off">1:00</div>
+      </div>
+      <div class="volume-controls volume-controls-brainstorm" aria-label="Sound controls">
+        <label>Volume <input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Sound volume"></label>
+        <button class="button mute-button" type="button" aria-pressed="false">Mute</button>
       </div>
       <p id="brainstorm-instructions"></p>
       <div id="problem-block" class="problem-block">
@@ -204,6 +208,28 @@
           <button id="unsure-button" class="button" type="button"></button>
         </div>
       </div>
+    </section>
+
+    <section id="example-screen" class="screen paper-card example-screen" aria-labelledby="example-title" hidden>
+      <p class="eyebrow">A quick example</p>
+      <h1 id="example-title">How a Brainstorm works</h1>
+      <div class="example-flow">
+        <article>
+          <span>Problem</span>
+          <p>Your classroom is too noisy during group work.</p>
+        </article>
+        <span class="example-arrow" aria-hidden="true">→</span>
+        <article>
+          <span>Random word</span>
+          <p>umbrella</p>
+        </article>
+        <span class="example-arrow" aria-hidden="true">→</span>
+        <article>
+          <span>Idea</span>
+          <p>Each group sits under a big umbrella, a tiny pretend room, and uses an umbrella voice.</p>
+        </article>
+      </div>
+      <button id="example-got-it" class="button button-primary" type="button">Got it</button>
     </section>
 
     <section id="paused-screen" class="screen paper-card end-screen" aria-labelledby="paused-title" hidden>
@@ -237,6 +263,39 @@
       <button id="play-again-button" class="button button-primary" type="button">Play Again</button>
     </section>
 
+    <div id="sailing-tutorial" class="tutorial-overlay" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" hidden>
+      <div class="paper-card tutorial-card">
+        <p class="eyebrow">Practice first</p>
+        <h1 id="tutorial-title">How to sail</h1>
+        <p id="tutorial-status" class="tutorial-status" aria-live="polite">Watch the boat follow the arrows.</p>
+        <div class="tutorial-demo" aria-hidden="true">
+          <div class="tutorial-keys">
+            <span></span><span class="tutorial-control" data-tutorial-direction="up">↑</span><span></span>
+            <span class="tutorial-control" data-tutorial-direction="left">←</span><span class="tutorial-control" data-tutorial-direction="down">↓</span><span class="tutorial-control" data-tutorial-direction="right">→</span>
+          </div>
+          <div class="tutorial-touch-controls">
+            <span></span><span class="tutorial-control"><span class="triangle triangle-up" data-tutorial-direction="up"></span></span><span></span>
+            <span class="tutorial-control"><span class="triangle triangle-left" data-tutorial-direction="left"></span></span>
+            <span class="tutorial-control"><span class="triangle triangle-down" data-tutorial-direction="down"></span></span>
+            <span class="tutorial-control"><span class="triangle triangle-right" data-tutorial-direction="right"></span></span>
+          </div>
+          <svg class="tutorial-sea" viewBox="0 0 240 140">
+            <path d="M8 34 q10-11 20 0 t20 0 M158 104 q10-11 20 0 t20 0" fill="none" stroke="#FBF8F1" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+            <g id="tutorial-ghost-boat" transform="translate(120 70)"><g opacity=".72"><use href="#bs-boat" x="-31" y="-28" width="62" height="56"/></g></g>
+          </svg>
+        </div>
+        <div class="tutorial-actions">
+          <div class="tutorial-inputs" role="group" aria-label="Practice steering">
+            <span></span><button type="button" class="direction-button tutorial-input" data-direction="up" aria-label="Practice moving up"><span class="triangle triangle-up"></span></button><span></span>
+            <button type="button" class="direction-button tutorial-input" data-direction="left" aria-label="Practice moving left"><span class="triangle triangle-left"></span></button>
+            <button type="button" class="direction-button tutorial-input" data-direction="down" aria-label="Practice moving down"><span class="triangle triangle-down"></span></button>
+            <button type="button" class="direction-button tutorial-input" data-direction="right" aria-label="Practice moving right"><span class="triangle triangle-right"></span></button>
+          </div>
+          <button id="skip-tutorial" class="text-button" type="button">Skip</button>
+        </div>
+      </div>
+    </div>
+
     <section class="about-draft" aria-labelledby="about-draft-title">
       <p class="eyebrow">About this draft</p>
       <h2 id="about-draft-title">About this draft</h2>
@@ -247,7 +306,7 @@
         </article>
         <article>
           <h3>Controls</h3>
-          <p>Press Start. Steer with the arrow keys or the on-screen triangles. Pause and Restart are on the sea map. In a Brainstorm, pick a word, type your idea, then press Enter or wait for the clock. Turn sound on with the sound switch.</p>
+          <p>Press Start. Steer with the arrow keys or the on-screen triangles. Pause and Restart are on the sea map. In a Brainstorm, pick a word, type your idea, then press Enter or wait for the clock. Set sound with the volume and mute controls.</p>
         </article>
         <article>
           <h3>Current version</h3>
