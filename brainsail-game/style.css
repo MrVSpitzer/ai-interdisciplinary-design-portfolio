@@ -109,6 +109,7 @@ p { margin: 0; }
 .intro-body h2 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4rem); }
 .intro-body ol { margin: .4rem 0 0; padding-left: 1.6rem; }
 .intro-body li { padding-left: .2rem; font-weight: 800; }
+.intro-title-long { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.04; }
 .read-word {
   display: inline;
   color: #aaa49a;
@@ -116,8 +117,10 @@ p { margin: 0; }
   transition: color .16s ease, opacity .16s ease, transform .16s ease;
 }
 .read-word.is-lit { color: var(--ink); opacity: 1; text-shadow: 0 1px 0 rgba(247, 209, 84, .35); }
+.intro-inline-icon { display: inline-block; width: 1.3em; height: 1.3em; margin-left: .16em; vertical-align: -.3em; overflow: visible; }
 .intro-button.is-dim { background: var(--paper); opacity: .45; box-shadow: 2px 3px 0 var(--ink); }
 .intro-button.is-lit { background: var(--sun); opacity: 1; animation: intro-button-ready .28s ease-out both; }
+.intro-button.is-begin { animation: begin-button-pulse 1.9s ease-in-out infinite; }
 
 .start-actions {
   display: flex;
@@ -444,8 +447,6 @@ label[for="idea-box"] { display: block; margin-bottom: .35rem; font-weight: 800;
 .time-up-panel > p { margin-bottom: 1rem; font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 800; }
 .answer-buttons { display: flex; flex-wrap: wrap; gap: .75rem; }
 
-.example-screen { max-width: 900px; margin: clamp(20px, 7vh, 72px) auto 0; }
-.example-screen h1 { margin-bottom: 1.5rem; font-size: clamp(2.6rem, 7vw, 4.8rem); }
 .example-flow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, .7fr) auto minmax(0, 1.35fr);
@@ -545,6 +546,10 @@ body.motion-stopped .fish-splash {
   from { transform: scale(.97) rotate(-.5deg); }
   to { transform: scale(1) rotate(0); }
 }
+@keyframes begin-button-pulse {
+  0%, 100% { transform: scale(1) rotate(0); box-shadow: 4px 5px 0 var(--ink); }
+  50% { transform: scale(1.035) rotate(-.35deg); box-shadow: 5px 6px 0 var(--ink); }
+}
 @keyframes drift-far {
   0% { transform: translate(0, 0); }
   50% { transform: translate(63px, 5px); }
@@ -609,6 +614,7 @@ body.motion-stopped .fish-splash {
   .paper-card { padding: 18px 14px; box-shadow: 4px 5px 0 var(--ink); }
   .revision-label { top: 2px; right: 2px; }
   .intro-visual { padding-top: 1.25rem; }
+  .intro-title-long { font-size: 1.7rem; }
   .brainstorm-heading { align-items: center; }
   .brainstorm-heading h1 { font-size: 2.35rem; }
   .clock { min-width: 84px; font-size: 2rem; }

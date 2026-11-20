@@ -30,7 +30,7 @@
     pausedThinking: "Paused. Your clock is frozen. Resume when you are ready."
   });
 
-  const STATES = Object.freeze({ READY: "Ready", EXAMPLE: "Brainstorm example", SAILING: "Sailing", BRAINSTORM: "Brainstorm", LUCKY: "Lucky pass", PAUSED: "Paused", SUNK: "Boat sunk", COMPLETE: "Level complete", GAME_COMPLETE: "Game complete" });
+  const STATES = Object.freeze({ READY: "Ready", SAILING: "Sailing", BRAINSTORM: "Brainstorm", LUCKY: "Lucky pass", PAUSED: "Paused", SUNK: "Boat sunk", COMPLETE: "Level complete", GAME_COMPLETE: "Game complete" });
 
   const INTRO_WINDOWS = Object.freeze([
     Object.freeze({
@@ -40,7 +40,7 @@
     }),
     Object.freeze({
       kicker: "", title: "",
-      body: Object.freeze([{ type: "p", text: "Brainstorming comes from advertising executive Alex Osborn, who introduced it in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
+      body: Object.freeze([{ type: "p", text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
       button: "Next."
     }),
     Object.freeze({
@@ -49,10 +49,28 @@
       button: "Next."
     }),
     Object.freeze({
-      kicker: "", title: "One way to break out of that hallucination is lateral thinking.",
-      body: Object.freeze([{ type: "p", text: "Lateral thinking means solving a problem from a new angle. In BrainSail, a random word helps you find it." }]),
+      kicker: "", title: "One way to break out of the hallucination that there is only one right answer is lateral thinking.",
+      body: Object.freeze([{ type: "p", text: "According to the Oxford English Dictionary, lateral thinking is \"a way of thinking which seeks the solution to intractable problems through unconventional or seemingly illogical methods.\"" }]),
+      button: "Next."
+    }),
+    Object.freeze({
+      kicker: "", title: "",
+      body: Object.freeze([{ type: "p", text: "In BrainSail, anytime you hit a \"brainstorm\" with your boat, we apply a widely used lateral thinking tool, the random word technique, to help you stimulate new ideas for the problem. Are you ready to save the princess?" }]),
       button: "Start."
     })
+  ]);
+
+  const BRAINSTORM_EXAMPLES = Object.freeze([
+    Object.freeze({ problem: "Your classroom is too noisy during group work.", word: "umbrella.", idea: "Each group sits under a big umbrella, a tiny pretend room, and uses an umbrella voice." }),
+    Object.freeze({ problem: "Kids forget to return library books.", word: "boomerang.", idea: "Make the return slot a boomerang slide, and give a Comes Right Back sticker to every kid who returns a book on time." }),
+    Object.freeze({ problem: "Lunch lines move too slowly.", word: "orchestra.", idea: "Turn each station into an instrument, and let the line step forward to a drumbeat." }),
+    Object.freeze({ problem: "People leave the lights on.", word: "sleep.", idea: "Give every room a bedtime song. When the song plays, the last person out tucks the lights in." }),
+    Object.freeze({ problem: "Homework feels boring.", word: "treasure.", idea: "Hide each question inside a treasure map, and let every right answer unlock the next X." }),
+    Object.freeze({ problem: "The garden has too many weeds.", word: "pirate.", idea: "Hold a weed treasure hunt where every pulled weed earns a gold chocolate coin." }),
+    Object.freeze({ problem: "Meetings run too long.", word: "volcano.", idea: "Put a paper volcano on the table that erupts at the end time, and whoever is talking brings snacks next time." }),
+    Object.freeze({ problem: "Nobody wants to clean their room.", word: "robot.", idea: "Play robot cleaning: every item put away gets a beep, and the room is done when the robot powers down." }),
+    Object.freeze({ problem: "It is hard to remember new names.", word: "bubble.", idea: "Everyone says their name while blowing a bubble, and the group remembers the name that pops." }),
+    Object.freeze({ problem: "The class is shy about speaking up.", word: "microphone.", idea: "Make a cardboard microphone shaped like a banana, and whoever holds the banana gets a turn." })
   ]);
 
   /*
@@ -124,16 +142,16 @@
 
   const byId = (id) => document.getElementById(id);
   const screens = {
-    [STATES.READY]: byId("ready-screen"), [STATES.EXAMPLE]: byId("example-screen"), [STATES.SAILING]: byId("sailing-screen"),
+    [STATES.READY]: byId("ready-screen"), [STATES.SAILING]: byId("sailing-screen"),
     [STATES.BRAINSTORM]: byId("brainstorm-screen"), [STATES.LUCKY]: byId("brainstorm-screen"),
     [STATES.PAUSED]: byId("paused-screen"), [STATES.SUNK]: byId("sunk-screen"),
     [STATES.COMPLETE]: byId("complete-screen"), [STATES.GAME_COMPLETE]: byId("game-complete-screen")
   };
   const uniqueScreens = [...new Set(Object.values(screens))];
   const els = {
-    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), playAgainButton: byId("play-again-button"), exampleGotIt: byId("example-got-it"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
+    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
-  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
+  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
 
   /*
    * SOUND VOLUME TUNING
@@ -186,15 +204,14 @@
 
   const STORAGE_KEY = "brainsail-preferences-v1";
   function readPreferences() {
-    const fallback = { volume: 70, muted: false, tutorialSeen: false, exampleSeen: false };
+    const fallback = { volume: 70, muted: false, tutorialSeen: false };
     try {
       const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "null");
       if (!stored || typeof stored !== "object") return fallback;
       return {
         volume: Number.isFinite(stored.volume) ? Math.max(0, Math.min(100, stored.volume)) : fallback.volume,
         muted: typeof stored.muted === "boolean" ? stored.muted : fallback.muted,
-        tutorialSeen: Boolean(stored.tutorialSeen),
-        exampleSeen: Boolean(stored.exampleSeen)
+        tutorialSeen: Boolean(stored.tutorialSeen)
       };
     } catch (_) { return fallback; }
   }
@@ -203,7 +220,7 @@
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch (_) {}
   }
   if (new URLSearchParams(window.location.search).get("fresh") === "1") {
-    preferences.tutorialSeen = false; preferences.exampleSeen = false; savePreferences();
+    preferences.tutorialSeen = false; savePreferences();
     document.body.dataset.freshStart = "true";
   }
 
@@ -312,7 +329,7 @@
   function syncMusicForState() {
     const introReading = game.state === STATES.READY && document.body.dataset.introStatus === "reading";
     if (!audio.enabled || introReading || game.state === STATES.PAUSED || [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) { stopMusic(.02); return; }
-    startMusic([STATES.READY, STATES.EXAMPLE].includes(game.state) ? "menu" : "sailing");
+    startMusic(game.state === STATES.READY ? "menu" : "sailing");
     setMusicLevel(1);
   }
   function fadeMusicForJingle(holdMilliseconds = 1500) {
@@ -356,6 +373,35 @@
     gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(gainValue, when + .045); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
     [-SOUND_VOLUME.trumpetDetune, 0, SOUND_VOLUME.trumpetDetune].forEach((detune) => { const oscillator = ctx.createOscillator(); oscillator.type = "sawtooth"; oscillator.frequency.value = frequency; oscillator.detune.value = detune; oscillator.connect(filter); oscillator.start(when); oscillator.stop(when + duration + .03); });
     filter.connect(gain); gain.connect(audio.effectsGain);
+  }
+  function playWelcomeFanfare() {
+    if (!audio.enabled) return;
+    const ctx = ensureAudio(); if (!ctx) return;
+    countSound("welcomeFanfare"); stopMusic(.02);
+    const now = ctx.currentTime;
+    const phrases = [
+      { notes: [261.63, 329.63, 392], delay: 0, duration: .42, gain: .028 },
+      { notes: [329.63, 415.3, 493.88], delay: .46, duration: .42, gain: .03 },
+      { notes: [392, 493.88, 587.33], delay: .92, duration: .48, gain: .032 },
+      { notes: [523.25, 659.25, 783.99, 1046.5], delay: 1.45, duration: 1.05, gain: .034 }
+    ];
+    phrases.forEach(({ notes, delay, duration, gain: gainValue }) => {
+      const when = now + delay; const filter = ctx.createBiquadFilter(); const gain = ctx.createGain();
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(900, when); filter.frequency.linearRampToValueAtTime(3900, when + .09); filter.frequency.exponentialRampToValueAtTime(1700, when + duration);
+      gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(gainValue, when + .045); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+      const vibrato = ctx.createOscillator(); const vibratoDepth = ctx.createGain(); vibrato.type = "sine"; vibrato.frequency.value = 5.2; vibratoDepth.gain.value = 5.5; vibrato.connect(vibratoDepth);
+      const oscillators = [];
+      notes.forEach((frequency) => {
+        [-6, 0, 6].forEach((detune) => {
+          const oscillator = ctx.createOscillator(); oscillator.type = "sawtooth"; oscillator.frequency.value = frequency; oscillator.detune.value = detune; vibratoDepth.connect(oscillator.detune); oscillator.connect(filter); oscillators.push(oscillator);
+        });
+      });
+      filter.connect(gain); gain.connect(audio.effectsGain);
+      vibrato.start(when); oscillators.forEach((oscillator) => oscillator.start(when));
+      vibrato.stop(when + duration + .03); oscillators.forEach((oscillator) => oscillator.stop(when + duration + .03));
+    });
+    document.body.dataset.welcomeFanfare = "playing";
+    window.setTimeout(() => { document.body.dataset.welcomeFanfare = "complete"; }, 2500);
   }
   function celebrationNoise(delay, duration, gainValue, frequency = 900) {
     if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx) return; const frames = Math.max(1, Math.floor(ctx.sampleRate * duration)); const buffer = ctx.createBuffer(1, frames, ctx.sampleRate); const data = buffer.getChannelData(0);
@@ -530,12 +576,22 @@
     const closeness = clamp(1 - nearest / 260, 0, 1); const target = SOUND_VOLUME.ambience + closeness * SOUND_VOLUME.rainProximity; audio.ambientGain.gain.setTargetAtTime(target, audio.ctx.currentTime, .12); document.body.dataset.rainGain = target.toFixed(4);
   }
   function updateLabels() { els.levelLabel.textContent = `Level ${game.level} of 3`; els.stormCounter.textContent = `Storms calmed ${game.calmed} of ${LEVELS[game.level].stormCount}`; }
+  function loadNextBrainstormExample() {
+    const example = BRAINSTORM_EXAMPLES[game.exampleIndex % BRAINSTORM_EXAMPLES.length];
+    game.exampleIndex = (game.exampleIndex + 1) % BRAINSTORM_EXAMPLES.length;
+    els.brainstormExampleProblem.textContent = example.problem;
+    els.brainstormExampleWord.textContent = example.word;
+    els.brainstormExampleIdea.textContent = example.idea;
+  }
   function closeBrainstormExample(returnFocus = false) {
     els.brainstormExamplePanel.hidden = true;
-    if (returnFocus && !els.brainstormExampleButton.hidden) els.brainstormExampleButton.focus({ preventScroll: true });
+    if (returnFocus) {
+      const target = !els.brainstormExampleButton.hidden ? els.brainstormExampleButton : els.wordCards.querySelector("button");
+      if (target) target.focus({ preventScroll: true });
+    }
   }
   function openBrainstormExample() {
-    if (game.state !== STATES.BRAINSTORM || game.level !== 1) return;
+    if (game.state !== STATES.BRAINSTORM) return;
     els.brainstormExamplePanel.hidden = false; els.brainstormExampleClose.focus({ preventScroll: true });
   }
   function resetChallengeUi() { game.answering = false; game.selectedWord = null; els.ideaBox.value = ""; els.characterCount.textContent = "0 / 500"; els.finishIdeaButton.hidden = false; els.finishIdeaButton.disabled = true; els.timeUpPanel.hidden = true; els.brainstormExampleButton.hidden = true; closeBrainstormExample(); }
@@ -569,8 +625,11 @@
   function prepareChallenge(seconds) { game.remainingSeconds = seconds; game.lastTickSecond = Math.ceil(seconds); resetChallengeUi(); els.clock.textContent = formatClock(seconds); els.ideaBox.placeholder = MESSAGES.lockedBox; els.ideaBox.disabled = true; }
   function openBrainstorm(stormId) {
     game.challengeType = STATES.BRAINSTORM; game.currentStormId = stormId; game.stormHits += 1; prepareChallenge(LEVELS[game.level].clockSeconds);
-    els.brainstormEyebrow.textContent = `Level ${game.level} of 3`; els.brainstormTitle.textContent = MESSAGES.brainstormTitle; els.brainstormInstructions.textContent = MESSAGES.instructions[game.level]; els.brainstormExampleButton.hidden = game.level !== 1; els.problemBlock.hidden = false; els.wordCards.hidden = false; els.problemText.textContent = pickDifferentProblem(); showState(STATES.BRAINSTORM);
-    renderWordCards(drawWords(LEVELS[game.level].wordCount), game.level === 3); playSound("stormHit"); if (game.level === 3) requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
+    loadNextBrainstormExample();
+    els.brainstormEyebrow.textContent = `Level ${game.level} of 3`; els.brainstormTitle.textContent = MESSAGES.brainstormTitle; els.brainstormInstructions.textContent = MESSAGES.instructions[game.level]; els.brainstormExampleButton.hidden = game.level === 1; els.problemBlock.hidden = false; els.wordCards.hidden = false; els.problemText.textContent = pickDifferentProblem(); showState(STATES.BRAINSTORM);
+    renderWordCards(drawWords(LEVELS[game.level].wordCount), game.level === 3); playSound("stormHit");
+    if (game.level === 1) requestAnimationFrame(openBrainstormExample);
+    else if (game.level === 3) requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
   }
   function openLuckyPass() {
     game.challengeType = STATES.LUCKY; game.currentStormId = null; prepareChallenge(LUCKY_SECONDS); els.brainstormEyebrow.textContent = `Lucky pass · Level ${game.level} of 3`; els.brainstormTitle.textContent = "WOW!"; els.brainstormInstructions.textContent = `${MESSAGES.luckyIntro} ${MESSAGES.lucky[game.level]}`; els.brainstormExampleButton.hidden = true; els.problemText.textContent = ""; els.wordCards.replaceChildren(); els.problemBlock.hidden = true; els.wordCards.hidden = true; els.ideaBox.disabled = false; els.ideaBox.placeholder = "Type your answer here..."; showState(STATES.LUCKY); playSound("lucky"); requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
@@ -593,13 +652,27 @@
   function resumeGame() { if (game.state !== STATES.PAUSED || !game.pauseSource) return; const prior = game.pauseSource; game.pauseSource = null; game.lastFrameTime = performance.now(); showState(prior); resumeAllSound(); requestAnimationFrame(() => (prior === STATES.SAILING ? els.seaMap : els.ideaBox).focus({ preventScroll: true })); }
   function playAgain() { game.level = 1; resetLevel(); showState(STATES.READY); renderIntroWindow(0); }
 
-  const intro = { index: 0, reading: false, complete: false, words: [], timers: [] };
+  const intro = { index: 0, reading: false, complete: false, words: [], nextWord: 0, timers: [], fanfarePlayed: false };
   const INTRO_PENTATONIC = Object.freeze([523.25, 587.33, 659.25, 783.99, 880]);
+  const INTRO_WORD_MS = Math.round(1000 / 3.5);
+  const INTRO_ICONS = Object.freeze({
+    sail: Object.freeze({ symbol: "#bs-boat", viewBox: "0 0 90 80", label: "hero in boat" }),
+    princess: Object.freeze({ symbol: "#bs-princess-island", viewBox: "0 0 120 92", label: "princess on island" }),
+    brainstorm: Object.freeze({ symbol: "#bs-cloud", viewBox: "0 0 160 120", label: "angry brainstorm cloud" })
+  });
   function clearIntroTimers() { intro.timers.forEach((timer) => window.clearTimeout(timer)); intro.timers.length = 0; }
-  function appendReadAlongText(element, text) {
+  function makeIntroIcon(icon) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    svg.classList.add("intro-inline-icon"); svg.setAttribute("viewBox", icon.viewBox); svg.setAttribute("aria-hidden", "true"); svg.dataset.icon = icon.label;
+    use.setAttribute("href", icon.symbol); svg.appendChild(use); return svg;
+  }
+  function appendReadAlongText(element, text, icons = null) {
     text.split(/(\s+)/).forEach((part) => {
       if (/^\s+$/.test(part)) { element.appendChild(document.createTextNode(part)); return; }
-      const word = document.createElement("span"); word.className = "read-word"; word.textContent = part; element.appendChild(word); intro.words.push(word);
+      const word = document.createElement("span"); word.className = "read-word"; word.appendChild(document.createTextNode(part));
+      const key = part.toLowerCase().replace(/[^a-z]/g, ""); if (icons && icons[key]) word.appendChild(makeIntroIcon(icons[key]));
+      element.appendChild(word); intro.words.push(word);
     });
   }
   function introFullText(data) {
@@ -607,7 +680,7 @@
     return [data.kicker, data.title, body].filter(Boolean).join(" ");
   }
   function renderIntroWindow(index) {
-    clearIntroTimers(); intro.index = index; intro.reading = false; intro.complete = false; intro.words = [];
+    clearIntroTimers(); intro.index = index; intro.reading = false; intro.complete = false; intro.words = []; intro.nextWord = 0;
     const data = INTRO_WINDOWS[index]; els.introKicker.replaceChildren(); els.introTitle.replaceChildren(); els.introBody.replaceChildren();
     els.introKicker.hidden = !data.kicker; els.introTitle.hidden = !data.title;
     if (data.kicker) appendReadAlongText(els.introKicker, data.kicker);
@@ -615,10 +688,12 @@
     data.body.forEach((item) => {
       if (item.type === "list") {
         const list = document.createElement("ol"); item.items.forEach((text) => { const li = document.createElement("li"); appendReadAlongText(li, text); list.appendChild(li); }); els.introBody.appendChild(list);
-      } else { const paragraph = document.createElement("p"); appendReadAlongText(paragraph, item.text); els.introBody.appendChild(paragraph); }
+      } else { const paragraph = document.createElement("p"); appendReadAlongText(paragraph, item.text, index === 0 ? INTRO_ICONS : null); els.introBody.appendChild(paragraph); }
     });
-    els.introFullText.textContent = introFullText(data); els.introButton.textContent = data.button; els.introButton.disabled = index !== 0;
-    els.introButton.classList.add("is-dim"); els.introButton.classList.remove("is-lit"); document.body.dataset.introWindow = String(index); document.body.dataset.introStatus = index === 0 ? "waiting" : "reading";
+    els.introTitle.classList.toggle("intro-title-long", index === 3);
+    els.introFullText.textContent = introFullText(data); els.introButton.textContent = data.button; els.introButton.disabled = false;
+    els.introButton.classList.toggle("is-dim", index !== 0); els.introButton.classList.toggle("is-lit", index === 0); els.introButton.classList.toggle("is-begin", index === 0);
+    document.body.dataset.introWindow = String(index); document.body.dataset.introStatus = index === 0 ? "waiting" : "reading";
     if (index > 0) intro.timers.push(window.setTimeout(startIntroReadAlong, 120));
   }
   function playIntroNote(wordIndex) {
@@ -626,28 +701,36 @@
     if (!audio.enabled) return;
     countSound("readAlong"); tone(INTRO_PENTATONIC[wordIndex % INTRO_PENTATONIC.length], .11, { type: "triangle", gain: .048 });
   }
-  function finishIntroReadAlong() {
+  function finishIntroReadAlong(lightRemaining = false) {
+    clearIntroTimers(); if (lightRemaining) intro.words.forEach((word) => word.classList.add("is-lit")); intro.nextWord = intro.words.length;
     intro.reading = false; intro.complete = true; els.introButton.disabled = false; els.introButton.classList.remove("is-dim"); els.introButton.classList.add("is-lit"); document.body.dataset.introStatus = "complete";
     if (intro.index === 0) intro.timers.push(window.setTimeout(() => renderIntroWindow(1), 650));
   }
+  function scheduleIntroWord(delay = INTRO_WORD_MS) {
+    intro.timers.push(window.setTimeout(() => {
+      if (!intro.reading || intro.nextWord >= intro.words.length) return;
+      const word = intro.words[intro.nextWord]; const wordIndex = intro.nextWord; intro.nextWord += 1; word.classList.add("is-lit");
+      const isTitleFanfare = intro.index === 0 && word.textContent.trim() === "BrainSail" && !intro.fanfarePlayed;
+      if (isTitleFanfare) { intro.fanfarePlayed = true; playWelcomeFanfare(); }
+      else playIntroNote(wordIndex);
+      if (intro.nextWord >= intro.words.length) { finishIntroReadAlong(); return; }
+      scheduleIntroWord(isTitleFanfare ? 2500 : INTRO_WORD_MS);
+    }, delay));
+  }
   function startIntroReadAlong() {
     if (intro.reading || intro.complete) return;
-    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = true; document.body.dataset.introStatus = "reading";
-    intro.words.forEach((word, index) => {
-      intro.timers.push(window.setTimeout(() => { word.classList.add("is-lit"); playIntroNote(index); if (index === intro.words.length - 1) finishIntroReadAlong(); }, index * 333));
-    });
+    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = intro.index === 0; document.body.dataset.introStatus = "reading"; scheduleIntroWord(0);
   }
   function startPostIntroFlow() { clearIntroTimers(); openSailingTutorial("intro"); }
   function skipIntro() { unlockSound(); startPostIntroFlow(); }
   function handleIntroButton() {
     if (intro.index === 0 && !intro.reading && !intro.complete) { startIntroReadAlong(); return; }
-    if (!intro.complete) return;
+    if (!intro.complete) { finishIntroReadAlong(true); return; }
     if (intro.index < INTRO_WINDOWS.length - 1) renderIntroWindow(intro.index + 1);
     else startPostIntroFlow();
   }
 
   const tutorial = { open: false, after: "replay", ready: false, steps: 0, x: 120, y: 70, timers: [], returnState: STATES.READY };
-  const exampleFlow = { startLevelAfter: false, returnState: STATES.READY };
   function clearTutorialTimers() { tutorial.timers.forEach((timer) => window.clearTimeout(timer)); tutorial.timers.length = 0; }
   function setTutorialGhost() { els.tutorialGhost.setAttribute("transform", `translate(${tutorial.x} ${tutorial.y})`); }
   function moveTutorialGhost(direction) {
@@ -678,19 +761,13 @@
     });
     tutorial.timers.push(window.setTimeout(makeTutorialInteractive, 320 + sequence.length * 620));
   }
-  function showBrainstormExample(returnState = STATES.READY, startLevelAfter = false) {
-    exampleFlow.returnState = returnState; exampleFlow.startLevelAfter = startLevelAfter;
-    showState(STATES.EXAMPLE); requestAnimationFrame(() => els.exampleGotIt.focus({ preventScroll: true }));
-  }
   function finishTutorial() {
     if (!tutorial.open) return;
     const after = tutorial.after, returnState = tutorial.returnState;
     clearTutorialTimers(); tutorial.open = false; tutorial.ready = false; els.tutorial.hidden = true; els.tutorial.classList.remove("is-ready");
     preferences.tutorialSeen = true; savePreferences();
-    if (after === "intro") { showBrainstormExample(STATES.READY, true); return; }
-    if (after === "replay") { showBrainstormExample(returnState, false); return; }
-    if (!preferences.exampleSeen) { showBrainstormExample(STATES.READY, true); return; }
-    startLevel(1);
+    if (after === "intro") { startLevel(1); return; }
+    showState(returnState); requestAnimationFrame(() => (returnState === STATES.SAILING ? els.seaMap : els.introButton).focus({ preventScroll: true }));
   }
   function tutorialStep(direction) {
     if (!tutorial.open || !tutorial.ready) return;
@@ -701,17 +778,6 @@
     clearTutorialTimers(); tutorial.open = true; tutorial.after = after; tutorial.ready = false; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.returnState = game.state;
     setTutorialGhost(); els.tutorial.classList.remove("is-ready"); els.tutorialStatus.textContent = "Watch the boat follow the arrows."; els.tutorial.hidden = false;
     requestAnimationFrame(() => els.skipTutorial.focus({ preventScroll: true })); runTutorialDemo();
-  }
-  function beginLevelOne() {
-    if (!preferences.tutorialSeen) { openSailingTutorial("initial"); return; }
-    if (!preferences.exampleSeen) { showBrainstormExample(STATES.READY, true); return; }
-    startLevel(1);
-  }
-  function completeExample() {
-    preferences.exampleSeen = true; savePreferences();
-    if (exampleFlow.startLevelAfter) { startLevel(1); return; }
-    showState(exampleFlow.returnState);
-    requestAnimationFrame(() => (exampleFlow.returnState === STATES.SAILING ? els.seaMap : els.introButton).focus({ preventScroll: true }));
   }
 
   function updateFrame(now) {
@@ -735,7 +801,7 @@
   document.querySelectorAll(".mute-button").forEach((button) => button.addEventListener("click", toggleMute));
   document.querySelectorAll(".how-to-sail-link").forEach((button) => button.addEventListener("click", () => openSailingTutorial("replay")));
   document.querySelectorAll(".tutorial-input").forEach((button) => button.addEventListener("click", () => tutorialStep(button.dataset.direction)));
-  els.skipTutorial.addEventListener("click", finishTutorial); els.exampleGotIt.addEventListener("click", completeExample);
+  els.skipTutorial.addEventListener("click", finishTutorial);
   els.brainstormExampleButton.addEventListener("click", openBrainstormExample); els.brainstormExampleClose.addEventListener("click", () => closeBrainstormExample(true));
   byId("hear-menu-theme").addEventListener("click", () => { if (audio.enabled) startMusic("menu"); });
   byId("hear-sailing-theme").addEventListener("click", () => { if (audio.enabled) startMusic("sailing"); });
