@@ -41,22 +41,22 @@
     }),
     Object.freeze({
       kicker: "", title: "",
-      body: Object.freeze([{ type: "p", text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
+      body: Object.freeze([{ type: "p", emphasis: Object.freeze(["How to Think Up"]), text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
       button: "Next.", sketch: true
     }),
     Object.freeze({
       kicker: "", title: "The original rules of brainstorming.",
       body: Object.freeze([
-        Object.freeze({ type: "p", className: "intro-source", text: "From Applied Imagination by Alex Osborn." }),
+        Object.freeze({ type: "p", className: "intro-source", emphasis: Object.freeze(["Applied Imagination"]), text: "From Applied Imagination by Alex Osborn (1953)." }),
         Object.freeze({ type: "list", highlights: Object.freeze([0, 2]), items: Object.freeze(["Defer judgment.", "Go for quantity.", "Seek wild and unusual ideas.", "Build on each other's ideas."]) }),
         Object.freeze({ type: "p", className: "intro-focus-line", text: "In BrainSail, we will focus on #1 and #3." })
       ]),
       button: "Next."
     }),
     Object.freeze({
-      kicker: "", title: "One way to break out of the hallucination that there is only one right answer* is lateral thinking.",
+      kicker: "", title: "One way to break out of the hallucination that there is only one *right answer is lateral thinking.",
       body: Object.freeze([{ type: "p", text: "According to the Oxford English Dictionary, lateral thinking is \"a way of thinking which seeks the solution to intractable problems through unconventional or seemingly illogical methods.\"" }]),
-      footnote: "*This might be fine for some mathematical problems. However, life is ambiguous, and the \"right answer\" or solution depends on your point of view, values, resources, etc.", button: "Next."
+      footnote: "*This might be the case for a certain context like mathematical problems. However, life is not as simple, and the \"right answer\" or solution depends on your point of view, values, resources, etc.", button: "Next."
     }),
     Object.freeze({
       kicker: "", title: "",
@@ -204,7 +204,20 @@
     musicFlute: 0.030,
     musicDrum: 0.034,
     musicShaker: 0.010,
-    musicBird: 0.022
+    musicBird: 0.022,
+    /* WINDOW 4 EPIC LOOP: 8 bars of 4/4 at 76 bpm = 25.263 seconds. */
+    epicBpm: 76,
+    epicBars: 8,
+    epicFull: 1,
+    epicDuck: 0.40,
+    epicFadeIn: 1.50,
+    epicFadeOut: 0.80,
+    epicLookahead: 0.38,
+    epicSchedulerMs: 80,
+    epicDrone: 0.032,
+    epicPad: 0.022,
+    epicTimpani: 0.044,
+    epicHorn: 0.030
   });
 
   const STORAGE_KEY = "brainsail-preferences-v1";
@@ -230,7 +243,7 @@
   }
 
   /* Web Audio synthesis only; no audio files are loaded. */
-  const audio = { enabled: false, unlocked: false, ctx: null, master: null, limiter: null, effectsGain: null, timerGain: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, voices: new Set(), jingleTimer: null };
+  const audio = { enabled: false, unlocked: false, ctx: null, master: null, limiter: null, effectsGain: null, timerGain: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, epic: null, epicFadeUntil: 0, epicTransitionTimer: null, voices: new Set(), jingleTimer: null };
   function countSound(name) { audio.eventCounts[name] = (audio.eventCounts[name] || 0) + 1; document.body.dataset.lastSound = name; document.body.dataset.soundEvents = JSON.stringify(audio.eventCounts); }
   function ensureAudio() {
     if (audio.ctx) return audio.ctx;
@@ -331,8 +344,78 @@
     document.body.dataset.musicTheme = theme; document.body.dataset.musicLoopSeconds = musicLoopSeconds(theme).toFixed(3); document.body.dataset.musicForm = MUSIC[theme].form; document.body.dataset.musicScheduler = "running";
     setMusicLevel(1);
   }
+  function scheduleEpicPad(player, frequencies, when, duration, cutoffStart) {
+    const ctx = audio.ctx; const filter = ctx.createBiquadFilter(); const gain = ctx.createGain(); const sources = [];
+    filter.type = "lowpass"; filter.Q.value = .7; filter.frequency.setValueAtTime(cutoffStart, when); filter.frequency.linearRampToValueAtTime(cutoffStart + 650, when + duration);
+    gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(SOUND_VOLUME.epicPad, when + .7); gain.gain.setValueAtTime(SOUND_VOLUME.epicPad, when + Math.max(.8, duration - .7)); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+    frequencies.forEach((frequency, index) => {
+      const saw = ctx.createOscillator(); const triangle = ctx.createOscillator(); saw.type = "sawtooth"; triangle.type = "triangle"; saw.frequency.value = frequency; triangle.frequency.value = frequency / 2; saw.detune.value = index % 2 ? 7 : -7; triangle.detune.value = index % 2 ? -4 : 4; saw.connect(filter); triangle.connect(filter); sources.push(saw, triangle);
+    });
+    filter.connect(gain); gain.connect(player.bus); if (!registerVoice(sources, gain)) return; sources.forEach((source) => { source.start(when); source.stop(when + duration + .03); });
+  }
+  function scheduleEpicDrone(player, when, duration) {
+    const ctx = audio.ctx; const filter = ctx.createBiquadFilter(); const gain = ctx.createGain(); const sources = [];
+    filter.type = "lowpass"; filter.frequency.value = 310; gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(SOUND_VOLUME.epicDrone, when + .8); gain.gain.setValueAtTime(SOUND_VOLUME.epicDrone, when + duration - .8); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+    [36.71, 73.42].forEach((frequency, index) => { const oscillator = ctx.createOscillator(); oscillator.type = index ? "triangle" : "sine"; oscillator.frequency.value = frequency; oscillator.detune.value = index ? 3 : -3; oscillator.connect(filter); sources.push(oscillator); });
+    filter.connect(gain); gain.connect(player.bus); if (!registerVoice(sources, gain)) return; sources.forEach((source) => { source.start(when); source.stop(when + duration + .03); });
+  }
+  function scheduleEpicTimpani(player, when) {
+    const ctx = audio.ctx; const duration = .46; const gain = ctx.createGain(); const drum = ctx.createOscillator(); const frames = Math.max(1, Math.floor(ctx.sampleRate * .15)); const buffer = ctx.createBuffer(1, frames, ctx.sampleRate); const data = buffer.getChannelData(0);
+    for (let i = 0; i < frames; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
+    const burst = ctx.createBufferSource(); const noiseFilter = ctx.createBiquadFilter(); burst.buffer = buffer; noiseFilter.type = "lowpass"; noiseFilter.frequency.value = 240; drum.type = "sine"; drum.frequency.setValueAtTime(94, when); drum.frequency.exponentialRampToValueAtTime(52, when + .18);
+    gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(SOUND_VOLUME.epicTimpani, when + .012); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+    drum.connect(gain); burst.connect(noiseFilter); noiseFilter.connect(gain); gain.connect(player.bus); if (!registerVoice([burst, drum], gain)) return; drum.start(when); burst.start(when); drum.stop(when + duration + .03); burst.stop(when + .16);
+  }
+  function scheduleEpicHorn(player, frequency, when, duration) {
+    const ctx = audio.ctx; const filter = ctx.createBiquadFilter(); const gain = ctx.createGain(); const vibrato = ctx.createOscillator(); const vibratoDepth = ctx.createGain(); const sources = [];
+    filter.type = "lowpass"; filter.frequency.value = 1450; gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(SOUND_VOLUME.epicHorn, when + .07); gain.gain.setValueAtTime(SOUND_VOLUME.epicHorn, when + duration * .65); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+    vibrato.type = "sine"; vibrato.frequency.value = 5; vibratoDepth.gain.value = 4.5; vibrato.connect(vibratoDepth);
+    [-5, 5].forEach((detune) => { const oscillator = ctx.createOscillator(); oscillator.type = "sawtooth"; oscillator.frequency.value = frequency; oscillator.detune.value = detune; vibratoDepth.connect(oscillator.detune); oscillator.connect(filter); sources.push(oscillator); }); sources.push(vibrato);
+    filter.connect(gain); gain.connect(player.bus); if (!registerVoice(sources, gain)) return; sources.forEach((source) => { source.start(when); source.stop(when + duration + .03); });
+  }
+  function scheduleEpicBeat(player, beatIndex, when) {
+    const beat = 60 / player.bpm; const loopSeconds = player.loopSeconds;
+    const chords = [[146.83, 174.61, 220], [116.54, 146.83, 174.61], [130.81, 174.61, 220], [130.81, 164.81, 196]];
+    if (beatIndex === 0) scheduleEpicDrone(player, when, loopSeconds + .08);
+    if (beatIndex % 8 === 0) scheduleEpicPad(player, chords[beatIndex / 8], when, beat * 8 + .08, 620 + beatIndex * 42);
+    if (beatIndex % 4 === 0) scheduleEpicTimpani(player, when);
+    if (beatIndex >= 24) {
+      const melody = [293.66, 349.23, 440, 523.25, 440, 523.25, 587.33, 659.25];
+      scheduleEpicHorn(player, melody[beatIndex - 24], when, beat * (beatIndex === 31 ? 1.45 : .78));
+    }
+  }
+  function runEpicScheduler() {
+    const player = audio.epic; if (!player || !audio.ctx) return;
+    while (player.nextTime < audio.ctx.currentTime + SOUND_VOLUME.epicLookahead) {
+      scheduleEpicBeat(player, player.beatIndex, player.nextTime); player.beatIndex += 1; player.nextTime += 60 / player.bpm;
+      if (player.beatIndex >= SOUND_VOLUME.epicBars * 4) { player.beatIndex = 0; player.loopCount += 1; document.body.dataset.epicLoopCount = String(player.loopCount); }
+    }
+  }
+  function setEpicLevel(level, seconds = .25) {
+    const player = audio.epic; if (!player || !audio.ctx) return; const now = audio.ctx.currentTime;
+    player.bus.gain.cancelScheduledValues(now); player.bus.gain.setValueAtTime(Math.max(SOUND_VOLUME.silenceFloor, player.bus.gain.value), now); player.bus.gain.linearRampToValueAtTime(level, now + seconds); document.body.dataset.epicLevel = String(level); document.body.dataset.epicLevelRamp = String(seconds);
+  }
+  function startEpicIntroMusic() {
+    if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx) return;
+    if (audio.epic) { setEpicLevel(intro.reading ? SOUND_VOLUME.epicDuck : SOUND_VOLUME.epicFull); return; }
+    stopMusic(.04); clearTimeout(audio.epicTransitionTimer); audio.epicFadeUntil = 0;
+    const bus = ctx.createGain(); const now = ctx.currentTime; const loopSeconds = SOUND_VOLUME.epicBars * 4 * 60 / SOUND_VOLUME.epicBpm; const target = intro.reading || document.body.dataset.introStatus === "reading" ? SOUND_VOLUME.epicDuck : SOUND_VOLUME.epicFull;
+    bus.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, now); bus.gain.linearRampToValueAtTime(target, now + SOUND_VOLUME.epicFadeIn); bus.connect(audio.musicMaster); bus.connect(audio.musicDelay);
+    const player = { bus, bpm: SOUND_VOLUME.epicBpm, loopSeconds, beatIndex: 0, loopCount: 0, nextTime: now + .06, timer: null }; audio.epic = player; runEpicScheduler(); player.timer = window.setInterval(runEpicScheduler, SOUND_VOLUME.epicSchedulerMs);
+    document.body.dataset.epicTheme = "window-4"; document.body.dataset.epicScheduler = "running"; document.body.dataset.epicBpm = String(player.bpm); document.body.dataset.epicLoopSeconds = loopSeconds.toFixed(3); document.body.dataset.epicLoopCount = "0"; document.body.dataset.epicLevel = String(target); document.body.dataset.epicFadeIn = String(SOUND_VOLUME.epicFadeIn);
+  }
+  function stopEpicIntroMusic(fade = SOUND_VOLUME.epicFadeOut) {
+    const player = audio.epic; if (!player || !audio.ctx) return; clearInterval(player.timer); const now = audio.ctx.currentTime;
+    player.bus.gain.cancelScheduledValues(now); player.bus.gain.setValueAtTime(Math.max(SOUND_VOLUME.silenceFloor, player.bus.gain.value), now); player.bus.gain.linearRampToValueAtTime(SOUND_VOLUME.silenceFloor, now + fade); audio.epic = null; audio.epicFadeUntil = performance.now() + fade * 1000;
+    document.body.dataset.epicTheme = "fading"; document.body.dataset.epicScheduler = "stopped"; document.body.dataset.epicFadeOut = String(fade);
+    window.setTimeout(() => { try { player.bus.disconnect(); } catch (_) {} if (!audio.epic) document.body.dataset.epicTheme = "stopped"; }, (fade + .08) * 1000);
+  }
   function syncMusicForState() {
     const introReading = game.state === STATES.READY && document.body.dataset.introStatus === "reading";
+    if (game.state === STATES.READY && intro.index === 4) { stopMusic(.02); if (audio.enabled) startEpicIntroMusic(); return; }
+    if (audio.epic) stopEpicIntroMusic();
+    const epicFadeRemaining = audio.epicFadeUntil - performance.now();
+    if (epicFadeRemaining > 0) { stopMusic(.02); clearTimeout(audio.epicTransitionTimer); audio.epicTransitionTimer = window.setTimeout(syncMusicForState, epicFadeRemaining + 25); return; }
     if (!audio.enabled || introReading || game.state === STATES.PAUSED || [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) { stopMusic(.02); return; }
     startMusic(game.state === STATES.READY ? "menu" : "sailing");
     setMusicLevel(1);
@@ -479,8 +562,8 @@
     preferences.muted = !preferences.muted; savePreferences();
     if (audio.unlocked) setSoundEnabled(!preferences.muted); else updateSoundControls();
   }
-  function pauseAllSound() { stopLoops(); stopMusic(); if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().then(() => { document.body.dataset.audioState = audio.ctx.state; }); }
-  function resumeAllSound() { if (!audio.enabled || !audio.ctx) return; audio.ctx.resume().then(() => { document.body.dataset.audioState = audio.ctx.state; syncSoundForState(); }); }
+  function pauseAllSound() { stopLoops(); stopMusic(); if (audio.epic) document.body.dataset.epicSuspended = "true"; if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().then(() => { document.body.dataset.audioState = audio.ctx.state; }); }
+  function resumeAllSound() { if (!audio.enabled || !audio.ctx) return; audio.ctx.resume().then(() => { document.body.dataset.audioState = audio.ctx.state; document.body.dataset.epicSuspended = "false"; syncSoundForState(); }); }
 
   function showState(nextState) {
     game.state = nextState;
@@ -674,19 +757,32 @@
     svg.classList.add("intro-inline-icon"); svg.setAttribute("viewBox", icon.viewBox); svg.setAttribute("aria-hidden", "true"); svg.dataset.icon = icon.label;
     use.setAttribute("href", icon.symbol); svg.appendChild(use); return svg;
   }
-  function appendReadAlongText(element, text, icons = null) {
+  function appendReadAlongWords(element, text, icons = null) {
+    if (!text) return;
     text.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
       if (/^\s+$/.test(part)) { element.appendChild(document.createTextNode(part)); return; }
       const word = document.createElement("span"); word.className = "read-word"; word.appendChild(document.createTextNode(part));
       const key = part.toLowerCase().replace(/[^a-z]/g, ""); if (icons && icons[key]) word.appendChild(makeIntroIcon(icons[key]));
       element.appendChild(word); intro.words.push(word);
     });
   }
+  function appendReadAlongText(element, text, icons = null, emphasis = []) {
+    if (!emphasis.length) { appendReadAlongWords(element, text, icons); return; }
+    let cursor = 0;
+    emphasis.forEach((phrase) => {
+      const start = text.indexOf(phrase, cursor); if (start < 0) return;
+      appendReadAlongWords(element, text.slice(cursor, start), icons);
+      const italic = document.createElement("em"); appendReadAlongWords(italic, phrase, icons); element.appendChild(italic); cursor = start + phrase.length;
+    });
+    appendReadAlongWords(element, text.slice(cursor), icons);
+  }
   function introFullText(data) {
     const body = data.body.map((item) => item.type === "list" ? item.items.map((text, index) => `${index + 1}. ${text}`).join(" ") : item.text).join(" ");
     return [data.kicker, data.title, body].filter(Boolean).join(" ");
   }
   function renderIntroWindow(index) {
+    if (index !== 4 && audio.epic) stopEpicIntroMusic();
     clearIntroTimers(); intro.index = index; intro.reading = false; intro.complete = false; intro.words = []; intro.nextWord = 0;
     const data = INTRO_WINDOWS[index]; els.introKicker.replaceChildren(); els.introTitle.replaceChildren(); els.introBody.replaceChildren();
     els.introKicker.hidden = !data.kicker; els.introTitle.hidden = !data.title;
@@ -697,12 +793,13 @@
     data.body.forEach((item) => {
       if (item.type === "list") {
         const list = document.createElement("ol"); item.items.forEach((text, itemIndex) => { const li = document.createElement("li"); if (item.highlights && item.highlights.includes(itemIndex)) li.classList.add("marker-highlight"); appendReadAlongText(li, text); list.appendChild(li); }); els.introBody.appendChild(list);
-      } else { const paragraph = document.createElement("p"); if (item.className) paragraph.className = item.className; appendReadAlongText(paragraph, item.text, data.icons ? INTRO_ICONS : null); els.introBody.appendChild(paragraph); }
+      } else { const paragraph = document.createElement("p"); if (item.className) paragraph.className = item.className; appendReadAlongText(paragraph, item.text, data.icons ? INTRO_ICONS : null, item.emphasis || []); els.introBody.appendChild(paragraph); }
     });
     els.introTitle.classList.toggle("intro-title-long", index === 3);
     els.introFullText.textContent = introFullText(data); els.introButton.textContent = data.button; els.introButton.disabled = false;
     els.introButton.classList.toggle("is-dim", index !== 0); els.introButton.classList.toggle("is-lit", index === 0); els.introButton.classList.toggle("is-begin", index === 0);
     document.body.dataset.introWindow = String(index); document.body.dataset.introStatus = index === 0 ? "waiting" : "reading";
+    if (index === 4) startEpicIntroMusic();
     if (index > 0) intro.timers.push(window.setTimeout(startIntroReadAlong, 120));
   }
   function playIntroNote(wordIndex) {
@@ -713,6 +810,7 @@
   function finishIntroReadAlong(lightRemaining = false) {
     clearIntroTimers(); if (lightRemaining) intro.words.forEach((word) => word.classList.add("is-lit")); intro.nextWord = intro.words.length;
     intro.reading = false; intro.complete = true; els.introButton.disabled = false; els.introButton.classList.remove("is-dim"); els.introButton.classList.add("is-lit"); document.body.dataset.introStatus = "complete";
+    if (intro.index === 4) setEpicLevel(SOUND_VOLUME.epicFull, .4);
     if (intro.index === 0) intro.timers.push(window.setTimeout(() => renderIntroWindow(1), 650));
   }
   function scheduleIntroWord(delay = INTRO_WORD_MS) {
@@ -728,9 +826,9 @@
   }
   function startIntroReadAlong() {
     if (intro.reading || intro.complete) return;
-    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = intro.index === 0; document.body.dataset.introStatus = "reading"; scheduleIntroWord(0);
+    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = intro.index === 0; document.body.dataset.introStatus = "reading"; if (intro.index === 4) { startEpicIntroMusic(); setEpicLevel(SOUND_VOLUME.epicDuck, .25); } scheduleIntroWord(0);
   }
-  function startPostIntroFlow() { clearIntroTimers(); openSailingTutorial("intro"); }
+  function startPostIntroFlow() { clearIntroTimers(); stopEpicIntroMusic(SOUND_VOLUME.epicFadeOut); openSailingTutorial("intro"); }
   function skipIntro() { unlockSound(); startPostIntroFlow(); }
   function handleIntroButton() {
     if (intro.index === 0 && !intro.reading && !intro.complete) { startIntroReadAlong(); return; }
@@ -841,7 +939,8 @@
     getPolishState: () => ({ visualTime: game.visualTime, lightning: game.storms.filter((s) => s.element.classList.contains("is-striking")).length, fishColor: game.fish && game.fish.color, soundEnabled: audio.enabled, audioState: audio.ctx ? audio.ctx.state : "not-created", volume: preferences.volume, muted: preferences.muted, masterGain: audio.master ? audio.master.gain.value : null, limiter: audio.limiter ? { threshold: audio.limiter.threshold.value, ratio: audio.limiter.ratio.value } : null, effectsGain: audio.effectsGain ? audio.effectsGain.gain.value : null, timerGain: audio.timerGain ? audio.timerGain.gain.value : null, soundEvents: { ...audio.eventCounts } }),
     getStormPositions: () => game.storms.map((storm) => ({ id: storm.id, x: storm.x, y: storm.y, phase: storm.phase, active: storm.active })),
     getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial("replay"), completeTutorial: finishTutorial, openBrainstormExample, closeBrainstormExample,
-    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") })
+    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") }),
+    getEpicState: () => ({ active: Boolean(audio.epic), bpm: SOUND_VOLUME.epicBpm, bars: SOUND_VOLUME.epicBars, loopSeconds: SOUND_VOLUME.epicBars * 4 * 60 / SOUND_VOLUME.epicBpm, loopCount: audio.epic ? audio.epic.loopCount : Number(document.body.dataset.epicLoopCount || 0), level: document.body.dataset.epicLevel, scheduler: document.body.dataset.epicScheduler, theme: document.body.dataset.epicTheme, suspended: document.body.dataset.epicSuspended, masterGain: document.body.dataset.masterGain })
   });
   updateSoundControls(); renderIntroWindow(0); showState(STATES.READY); requestAnimationFrame(updateFrame);
 }());
