@@ -90,17 +90,6 @@ p { margin: 0; }
   gap: 1.2rem;
 }
 
-.revision-label {
-  position: absolute;
-  top: 0;
-  right: 0;
-  color: var(--muted);
-  font-size: .72rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
 .start-screen > p { max-width: 660px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }
 
 .intro-visual { max-width: 720px; }
@@ -113,7 +102,7 @@ p { margin: 0; }
 .intro-focus-line { margin-top: 1rem; font-weight: 800; }
 .marker-highlight { width: fit-content; padding: 0 .22em; background: linear-gradient(transparent 18%, rgba(247, 209, 84, .78) 18%, rgba(247, 209, 84, .78) 88%, transparent 88%); }
 .intro-title-long { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.04; }
-.intro-footnote { grid-column: 1 / -1; max-width: 720px; margin: -.35rem 0 .15rem; color: var(--muted); font-size: .82rem; font-style: italic; line-height: 1.35; }
+.intro-footnote { grid-column: 1 / -1; max-width: 720px; margin: -.35rem 0 .15rem; color: var(--muted); font-size: clamp(.84rem, 1.9vw, 1.02rem); font-style: italic; line-height: 1.35; }
 .start-screen.has-osborn-sketch { max-width: 940px; grid-template-columns: minmax(170px, 225px) minmax(0, 1fr); align-items: center; column-gap: clamp(1.5rem, 4vw, 3rem); }
 .start-screen.has-osborn-sketch .osborn-sketch { grid-column: 1; }
 .start-screen.has-osborn-sketch .intro-visual { grid-column: 2; }
@@ -701,7 +690,6 @@ body.motion-stopped .fish-splash {
   .sea-map { border-width: 3px; box-shadow: 4px 5px 0 var(--ink); }
   .sailing-message { font-size: .88rem; }
   .paper-card { padding: 18px 14px; box-shadow: 4px 5px 0 var(--ink); }
-  .revision-label { top: 2px; right: 2px; }
   .intro-visual { padding-top: 1.25rem; }
   .start-screen.has-osborn-sketch { grid-template-columns: 1fr; }
   .start-screen.has-osborn-sketch .osborn-sketch,

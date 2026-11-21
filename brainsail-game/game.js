@@ -41,7 +41,7 @@
     }),
     Object.freeze({
       kicker: "", title: "",
-      body: Object.freeze([{ type: "p", emphasis: Object.freeze(["How to Think Up"]), text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. We hallucinate that there is only one way to solve a problem, or that it has to be logical." }]),
+      body: Object.freeze([{ type: "p", emphasis: Object.freeze(["How to Think Up"]), text: "The term \"brainstorming\" was introduced by advertising executive Alex Osborn in his 1942 book How to Think Up. However, over time, many people and organizations have forgotten the original rules of brainstorming. In many cases, we can fall into the trap of hallucinating that there is only one way to solve a problem, or that the process has to be logical." }]),
       button: "Next.", sketch: true
     }),
     Object.freeze({
@@ -399,12 +399,12 @@
   }
   function startEpicIntroMusic() {
     if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx) return;
-    if (audio.epic) { setEpicLevel(intro.reading ? SOUND_VOLUME.epicDuck : SOUND_VOLUME.epicFull); return; }
+    if (audio.epic) { setEpicLevel(intro.reading || document.body.dataset.introStatus === "reading" ? SOUND_VOLUME.epicDuck : SOUND_VOLUME.epicFull); return; }
     stopMusic(.04); clearTimeout(audio.epicTransitionTimer); audio.epicFadeUntil = 0;
     const bus = ctx.createGain(); const now = ctx.currentTime; const loopSeconds = SOUND_VOLUME.epicBars * 4 * 60 / SOUND_VOLUME.epicBpm; const target = intro.reading || document.body.dataset.introStatus === "reading" ? SOUND_VOLUME.epicDuck : SOUND_VOLUME.epicFull;
     bus.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, now); bus.gain.linearRampToValueAtTime(target, now + SOUND_VOLUME.epicFadeIn); bus.connect(audio.musicMaster); bus.connect(audio.musicDelay);
     const player = { bus, bpm: SOUND_VOLUME.epicBpm, loopSeconds, beatIndex: 0, loopCount: 0, nextTime: now + .06, timer: null }; audio.epic = player; runEpicScheduler(); player.timer = window.setInterval(runEpicScheduler, SOUND_VOLUME.epicSchedulerMs);
-    document.body.dataset.epicTheme = "window-4"; document.body.dataset.epicScheduler = "running"; document.body.dataset.epicBpm = String(player.bpm); document.body.dataset.epicLoopSeconds = loopSeconds.toFixed(3); document.body.dataset.epicLoopCount = "0"; document.body.dataset.epicLevel = String(target); document.body.dataset.epicFadeIn = String(SOUND_VOLUME.epicFadeIn);
+    document.body.dataset.epicTheme = "opening-windows-1-4"; document.body.dataset.epicScheduler = "running"; document.body.dataset.epicSessionCount = String(Number(document.body.dataset.epicSessionCount || 0) + 1); document.body.dataset.epicBpm = String(player.bpm); document.body.dataset.epicLoopSeconds = loopSeconds.toFixed(3); document.body.dataset.epicLoopCount = "0"; document.body.dataset.epicLevel = String(target); document.body.dataset.epicFadeIn = String(SOUND_VOLUME.epicFadeIn);
   }
   function stopEpicIntroMusic(fade = SOUND_VOLUME.epicFadeOut) {
     const player = audio.epic; if (!player || !audio.ctx) return; clearInterval(player.timer); const now = audio.ctx.currentTime;
@@ -414,7 +414,7 @@
   }
   function syncMusicForState() {
     const introReading = game.state === STATES.READY && document.body.dataset.introStatus === "reading";
-    if (game.state === STATES.READY && intro.index === 4) { stopMusic(.02); if (audio.enabled) startEpicIntroMusic(); return; }
+    if (game.state === STATES.READY && intro.index >= 1) { stopMusic(.02); if (audio.enabled) startEpicIntroMusic(); return; }
     if (audio.epic) stopEpicIntroMusic();
     const epicFadeRemaining = audio.epicFadeUntil - performance.now();
     if (epicFadeRemaining > 0) { stopMusic(.02); clearTimeout(audio.epicTransitionTimer); audio.epicTransitionTimer = window.setTimeout(syncMusicForState, epicFadeRemaining + 25); return; }
@@ -807,7 +807,7 @@
     return [data.kicker, data.title, body].filter(Boolean).join(" ");
   }
   function renderIntroWindow(index) {
-    if (index !== 4 && audio.epic) stopEpicIntroMusic();
+    if (index === 0 && audio.epic) stopEpicIntroMusic();
     clearIntroTimers(); intro.index = index; intro.reading = false; intro.complete = false; intro.words = []; intro.nextWord = 0;
     const data = INTRO_WINDOWS[index]; els.introKicker.replaceChildren(); els.introTitle.replaceChildren(); els.introBody.replaceChildren();
     els.introKicker.hidden = !data.kicker; els.introTitle.hidden = !data.title;
@@ -824,7 +824,7 @@
     els.introFullText.textContent = introFullText(data); els.introButton.textContent = data.button; els.introButton.disabled = false;
     els.introButton.classList.toggle("is-dim", index !== 0); els.introButton.classList.toggle("is-lit", index === 0); els.introButton.classList.toggle("is-begin", index === 0);
     document.body.dataset.introWindow = String(index); document.body.dataset.introStatus = index === 0 ? "waiting" : "reading";
-    if (index === 4) startEpicIntroMusic();
+    if (index >= 1) startEpicIntroMusic();
     if (index > 0) intro.timers.push(window.setTimeout(startIntroReadAlong, 120));
   }
   function playIntroNote(wordIndex) {
@@ -834,9 +834,8 @@
   }
   function finishIntroReadAlong(lightRemaining = false) {
     clearIntroTimers(); if (lightRemaining) intro.words.forEach((word) => word.classList.add("is-lit")); intro.nextWord = intro.words.length;
-    intro.reading = false; intro.complete = true; els.introButton.disabled = false; els.introButton.classList.remove("is-dim"); els.introButton.classList.add("is-lit"); document.body.dataset.introStatus = "complete";
-    if (intro.index === 4) setEpicLevel(SOUND_VOLUME.epicFull, .4);
-    if (intro.index === 0) intro.timers.push(window.setTimeout(() => renderIntroWindow(1), 650));
+    intro.reading = false; intro.complete = true; els.introButton.disabled = false; els.introButton.textContent = intro.index < INTRO_WINDOWS.length - 1 ? "Next." : "Start."; els.introButton.classList.remove("is-dim", "is-begin"); els.introButton.classList.add("is-lit"); document.body.dataset.introStatus = "complete";
+    if (intro.index >= 1) setEpicLevel(SOUND_VOLUME.epicFull, .4);
   }
   function scheduleIntroWord(delay = INTRO_WORD_MS) {
     intro.timers.push(window.setTimeout(() => {
@@ -851,7 +850,7 @@
   }
   function startIntroReadAlong() {
     if (intro.reading || intro.complete) return;
-    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = intro.index === 0; document.body.dataset.introStatus = "reading"; if (intro.index === 4) { startEpicIntroMusic(); setEpicLevel(SOUND_VOLUME.epicDuck, .25); } scheduleIntroWord(0);
+    unlockSound(); stopMusic(.03); intro.reading = true; els.introButton.disabled = false; els.introButton.classList.add("is-dim"); els.introButton.classList.remove("is-lit", "is-begin"); document.body.dataset.introStatus = "reading"; if (intro.index >= 1) { startEpicIntroMusic(); setEpicLevel(SOUND_VOLUME.epicDuck, .25); } scheduleIntroWord(0);
   }
   function startPostIntroFlow() { clearIntroTimers(); stopEpicIntroMusic(SOUND_VOLUME.epicFadeOut); openSailingTutorial("intro"); }
   function skipIntro() { unlockSound(); startPostIntroFlow(); }
