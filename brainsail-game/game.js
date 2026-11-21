@@ -32,7 +32,7 @@
     pausedThinking: "Paused. Your clock is frozen. Resume when you are ready."
   });
 
-  const STATES = Object.freeze({ READY: "Ready", SAILING: "Sailing", BRAINSTORM: "Brainstorm", LUCKY: "Lucky pass", PAUSED: "Paused", SUNK: "Boat sunk", COMPLETE: "Level complete", GAME_COMPLETE: "Game complete" });
+  const STATES = Object.freeze({ READY: "Ready", SAILING: "Sailing", BRAINSTORM: "Brainstorm", LUCKY: "Lucky pass", PAUSED: "Paused", SUNK: "Boat sunk", COMPLETE: "Level complete", GAME_COMPLETE: "Game complete", CELEBRATION: "Celebration" });
   const DOUBLE_WOW = "Double Wow";
   const SHOW_OSBORN_SKETCH = true;
 
@@ -165,13 +165,14 @@
     [STATES.READY]: byId("ready-screen"), [STATES.SAILING]: byId("sailing-screen"),
     [STATES.BRAINSTORM]: byId("brainstorm-screen"), [STATES.LUCKY]: byId("brainstorm-screen"),
     [STATES.PAUSED]: byId("paused-screen"), [STATES.SUNK]: byId("sunk-screen"),
-    [STATES.COMPLETE]: byId("complete-screen"), [STATES.GAME_COMPLETE]: byId("game-complete-screen")
+    [STATES.COMPLETE]: byId("complete-screen"), [STATES.GAME_COMPLETE]: byId("game-complete-screen"), [STATES.CELEBRATION]: byId("celebration-screen")
   };
   const uniqueScreens = [...new Set(Object.values(screens))];
   const els = {
-    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), doubleWowResult: byId("double-wow-result"), doubleWowQuoteText: byId("double-wow-quote-text"), doubleWowQuoteAttribution: byId("double-wow-quote-attribution"), startLevel3Button: byId("start-level-3-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), completeQuoteText: byId("complete-quote-text"), completeQuoteAttribution: byId("complete-quote-attribution"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), gameCompleteQuoteText: byId("game-complete-quote-text"), gameCompleteQuoteAttribution: byId("game-complete-quote-attribution"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
+    introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), doubleWowResult: byId("double-wow-result"), doubleWowQuoteText: byId("double-wow-quote-text"), doubleWowQuoteAttribution: byId("double-wow-quote-attribution"), startLevel3Button: byId("start-level-3-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), completeQuoteText: byId("complete-quote-text"), completeQuoteAttribution: byId("complete-quote-attribution"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), gameCompleteQuoteText: byId("game-complete-quote-text"), gameCompleteQuoteAttribution: byId("game-complete-quote-attribution"), playAgainButton: byId("play-again-button"), celebrationMap: byId("celebration-map"), celebrationBoat: byId("celebration-boat"), celebrationConfetti: byId("celebration-confetti"), celebrationPlayAgain: byId("celebration-play-again"), celebrationBack: byId("celebration-back"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
   const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], lastMoveAt: -Infinity, graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleDeck: [], lastExampleIndex: -1, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null, pathRotationTargets: [], pathWarnings: [], pathChanges: [] };
+  const celebration = { boat: { x: 380, y: 270 }, lastMoveAt: -Infinity };
   const frameRate = { startedAt: 0, frames: 0 };
 
   /*
@@ -233,7 +234,19 @@
     epicDrone: 0.032,
     epicPad: 0.022,
     epicTimpani: 0.044,
-    epicHorn: 0.030
+    epicHorn: 0.030,
+    /* CELEBRATION GROOVE: 8 bars of 4/4 at 112 bpm = 17.143 seconds. */
+    celebrationBpm: 112,
+    celebrationBars: 8,
+    celebrationFadeIn: 1.0,
+    celebrationFadeOut: 0.8,
+    celebrationKick: 0.068,
+    celebrationClap: 0.027,
+    celebrationHat: 0.012,
+    celebrationBass: 0.044,
+    celebrationChord: 0.022,
+    celebrationHorn: 0.027,
+    celebrationLead: 0.038
   });
 
   const STORAGE_KEY = "brainsail-preferences-v1";
@@ -260,7 +273,7 @@
   }
 
   /* Web Audio synthesis only; no audio files are loaded. */
-  const audio = { enabled: false, unlocked: false, ctx: null, master: null, limiter: null, effectsGain: null, timerGain: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, epic: null, epicFadeUntil: 0, epicTransitionTimer: null, voices: new Set(), jingleTimer: null };
+  const audio = { enabled: false, unlocked: false, ctx: null, master: null, limiter: null, effectsGain: null, timerGain: null, ambient: null, ambientGain: null, eventCounts: {}, musicMaster: null, musicDelay: null, musicDelayGain: null, music: null, musicFadeUntil: 0, musicTransitionTimer: null, epic: null, epicFadeUntil: 0, epicTransitionTimer: null, voices: new Set(), jingleTimer: null };
   function countSound(name) { audio.eventCounts[name] = (audio.eventCounts[name] || 0) + 1; document.body.dataset.lastSound = name; document.body.dataset.soundEvents = JSON.stringify(audio.eventCounts); }
   function ensureAudio() {
     if (audio.ctx) return audio.ctx;
@@ -281,7 +294,8 @@
   const NOTES = Object.freeze({ B2:123.47, D3:146.83, E3:164.81, Fs3:185, A3:220, B3:246.94, Cs4:277.18, D4:293.66, E4:329.63, Fs4:369.99, Gs4:415.3, A4:440, B4:493.88, Cs5:554.37, D5:587.33, E5:659.25, Fs5:739.99, Gs5:830.61, A5:880, B5:987.77 });
   const MUSIC = Object.freeze({
     menu: { bpm: SOUND_VOLUME.musicMenuBpm, bars: 32, form: "AABA" },
-    sailing: { bpm: SOUND_VOLUME.musicSailingBpm, bars: 32, form: "AABA" }
+    sailing: { bpm: SOUND_VOLUME.musicSailingBpm, bars: 32, form: "AABA" },
+    celebration: { bpm: SOUND_VOLUME.celebrationBpm, bars: SOUND_VOLUME.celebrationBars, form: "eight-bar-funk-pop" }
   });
   function musicLoopSeconds(theme) { const data = MUSIC[theme]; return data.bars * 4 * 60 / data.bpm; }
   function registerVoice(sources, output) {
@@ -338,11 +352,56 @@
     if (local % 64 === 0) synthStrings(section === 2 ? [NOTES.E3, NOTES.B3, NOTES.Fs4] : [NOTES.B2, NOTES.Fs3, NOTES.Cs4], when, beat * 1.8);
     if (section === 2 && local % 32 === 16) synthNote([NOTES.B5, NOTES.A5, NOTES.Fs5, NOTES.E5][Math.floor(local / 32)], when, beat * 1.6, SOUND_VOLUME.musicFlute, { type: "sine", echo: true });
   }
+  function scheduleCelebrationChord(frequencies, when, duration) {
+    if (!audio.music || !audio.ctx || audio.voices.size >= SOUND_VOLUME.musicVoiceCap) return;
+    const ctx = audio.ctx; const filter = ctx.createBiquadFilter(); const gain = ctx.createGain(); const sources = [];
+    filter.type = "lowpass"; filter.frequency.value = 2100; filter.Q.value = .65;
+    gain.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, when); gain.gain.linearRampToValueAtTime(SOUND_VOLUME.celebrationChord, when + .025); gain.gain.setValueAtTime(SOUND_VOLUME.celebrationChord * .72, when + duration * .62); gain.gain.exponentialRampToValueAtTime(SOUND_VOLUME.silenceFloor, when + duration);
+    frequencies.forEach((frequency, index) => { const oscillator = ctx.createOscillator(); oscillator.type = index === 1 ? "triangle" : "sawtooth"; oscillator.frequency.value = frequency; oscillator.detune.value = index === 0 ? -4 : index === 2 ? 4 : 0; oscillator.connect(filter); sources.push(oscillator); });
+    filter.connect(gain); gain.connect(audio.music.bus); if (!registerVoice(sources, gain)) return; sources.forEach((source) => { source.start(when); source.stop(when + duration + .03); });
+  }
+  function scheduleCelebration(step, when, beat) {
+    const local = step % 128, bar = Math.floor(local / 16), stepInBar = local % 16;
+    const chordRoots = [130.81, 110, 87.31, 98];
+    const chordSets = [[261.63, 329.63, 392], [220, 261.63, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+    const chordIndex = Math.floor(bar / 2) % 4;
+    if (stepInBar === 0) scheduleCelebrationChord(chordSets[chordIndex], when, beat * 3.75);
+    if (stepInBar % 4 === 0) synthNote(118, when, .16, SOUND_VOLUME.celebrationKick, { type: "sine", pitchEnd: 52, filter: 520, attack: .004 });
+    if (stepInBar === 4 || stepInBar === 12) {
+      synthNoise(when, .095, SOUND_VOLUME.celebrationClap, 1250);
+      synthNoise(when + .012, .065, SOUND_VOLUME.celebrationClap * .62, 2500);
+    }
+    if (stepInBar % 2 === 0) {
+      const openHat = stepInBar % 4 === 2;
+      synthNoise(when, openHat ? .16 : .045, SOUND_VOLUME.celebrationHat * (openHat ? 1.15 : .78), openHat ? 5400 : 7000);
+    }
+    if ([0, 3, 6, 10, 12, 15].includes(stepInBar)) {
+      const bassLift = stepInBar === 6 || stepInBar === 15 ? 1.5 : 1;
+      synthNote(chordRoots[chordIndex] * bassLift, when, beat * .34, SOUND_VOLUME.celebrationBass, { type: "square", filter: 620, attack: .008 });
+    }
+    if ([2, 6, 10, 14].includes(stepInBar) && bar % 2 === 1) {
+      const hornRoot = chordSets[chordIndex][bar % 4 === 1 ? 1 : 2];
+      [1, 1.25].forEach((ratio) => synthNote(hornRoot * ratio, when, beat * .22, SOUND_VOLUME.celebrationHorn, { type: "sawtooth", filter: 1750, attack: .006 }));
+    }
+    const lead = {
+      0: 523.25, 4: 659.25, 7: 783.99, 10: 659.25, 14: 587.33,
+      18: 659.25, 22: 523.25, 27: 440, 30: 523.25,
+      34: 523.25, 38: 659.25, 42: 698.46, 46: 783.99,
+      50: 880, 55: 783.99, 58: 659.25, 62: 587.33,
+      66: 659.25, 70: 783.99, 74: 1046.5, 78: 880,
+      82: 783.99, 87: 659.25, 90: 587.33, 94: 659.25,
+      98: 698.46, 102: 783.99, 106: 880, 110: 783.99,
+      114: 659.25, 118: 587.33, 122: 523.25, 126: 659.25
+    };
+    if (lead[local]) synthNote(lead[local], when, beat * (local === 126 ? .46 : .30), SOUND_VOLUME.celebrationLead, { type: "triangle", filter: 3200, attack: .012, echo: true });
+  }
   function runMusicScheduler() {
     const player = audio.music; if (!player || !audio.ctx) return;
     while (player.nextTime < audio.ctx.currentTime + SOUND_VOLUME.musicLookahead) {
-      const beat = 60 / player.bpm; if (player.theme === "menu") scheduleMenu(player.step, player.nextTime, beat); else scheduleSailing(player.step, player.nextTime, beat);
-      player.step = (player.step + 1) % 512; player.nextTime += beat / 4;
+      const beat = 60 / player.bpm;
+      if (player.theme === "menu") scheduleMenu(player.step, player.nextTime, beat); else if (player.theme === "celebration") scheduleCelebration(player.step, player.nextTime, beat); else scheduleSailing(player.step, player.nextTime, beat);
+      const loopSteps = MUSIC[player.theme].bars * 16; player.step = (player.step + 1) % loopSteps; player.nextTime += beat / 4;
+      if (player.step === 0) { player.loopCount += 1; document.body.dataset.musicLoopCount = String(player.loopCount); }
     }
   }
   function setMusicLevel(level, seconds = .18) {
@@ -355,10 +414,11 @@
   function startMusic(theme) {
     if (!audio.enabled) return; const ctx = ensureAudio(); if (!ctx || !MUSIC[theme]) return;
     if (audio.music && audio.music.theme === theme) { setMusicLevel(1); return; }
-    const old = audio.music; const bus = ctx.createGain(); const now = ctx.currentTime; bus.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, now); bus.gain.linearRampToValueAtTime(1, now + SOUND_VOLUME.musicCrossfade); bus.connect(audio.musicMaster); bus.connect(audio.musicDelay);
-    const player = { theme, bpm: MUSIC[theme].bpm, bus, step: 0, nextTime: now + .06, timer: null }; audio.music = player; runMusicScheduler(); player.timer = window.setInterval(runMusicScheduler, SOUND_VOLUME.musicSchedulerMs);
-    if (old) { clearInterval(old.timer); old.bus.gain.cancelScheduledValues(now); old.bus.gain.setValueAtTime(old.bus.gain.value, now); old.bus.gain.linearRampToValueAtTime(SOUND_VOLUME.silenceFloor, now + SOUND_VOLUME.musicCrossfade); window.setTimeout(() => { try { old.bus.disconnect(); } catch (_) {} }, (SOUND_VOLUME.musicCrossfade + .1) * 1000); }
-    document.body.dataset.musicTheme = theme; document.body.dataset.musicLoopSeconds = musicLoopSeconds(theme).toFixed(3); document.body.dataset.musicForm = MUSIC[theme].form; document.body.dataset.musicScheduler = "running";
+    const old = audio.music; const bus = ctx.createGain(); const now = ctx.currentTime; const fade = theme === "celebration" ? SOUND_VOLUME.celebrationFadeIn : SOUND_VOLUME.musicCrossfade;
+    bus.gain.setValueAtTime(SOUND_VOLUME.silenceFloor, now); bus.gain.linearRampToValueAtTime(1, now + fade); bus.connect(audio.musicMaster); bus.connect(audio.musicDelay);
+    const player = { theme, bpm: MUSIC[theme].bpm, bus, step: 0, loopCount: 0, nextTime: now + .06, timer: null }; audio.music = player; runMusicScheduler(); player.timer = window.setInterval(runMusicScheduler, SOUND_VOLUME.musicSchedulerMs);
+    if (old) { clearInterval(old.timer); old.bus.gain.cancelScheduledValues(now); old.bus.gain.setValueAtTime(old.bus.gain.value, now); old.bus.gain.linearRampToValueAtTime(SOUND_VOLUME.silenceFloor, now + fade); window.setTimeout(() => { try { old.bus.disconnect(); } catch (_) {} }, (fade + .1) * 1000); }
+    document.body.dataset.musicTheme = theme; document.body.dataset.musicLoopSeconds = musicLoopSeconds(theme).toFixed(3); document.body.dataset.musicLoopCount = "0"; document.body.dataset.musicFadeIn = String(fade); document.body.dataset.musicForm = MUSIC[theme].form; document.body.dataset.musicScheduler = "running";
     setMusicLevel(1);
   }
   function scheduleEpicPad(player, frequencies, when, duration, cutoffStart) {
@@ -433,6 +493,9 @@
     if (audio.epic) stopEpicIntroMusic();
     const epicFadeRemaining = audio.epicFadeUntil - performance.now();
     if (epicFadeRemaining > 0) { stopMusic(.02); clearTimeout(audio.epicTransitionTimer); audio.epicTransitionTimer = window.setTimeout(syncMusicForState, epicFadeRemaining + 25); return; }
+    if (game.state === STATES.CELEBRATION) { startMusic("celebration"); return; }
+    const musicFadeRemaining = audio.musicFadeUntil - performance.now();
+    if (musicFadeRemaining > 0) { clearTimeout(audio.musicTransitionTimer); audio.musicTransitionTimer = window.setTimeout(syncMusicForState, musicFadeRemaining + 25); return; }
     if (!audio.enabled || introReading || game.state === STATES.PAUSED || [STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) { stopMusic(.02); return; }
     startMusic(game.state === STATES.READY ? "menu" : "sailing");
     setMusicLevel(1);
@@ -579,7 +642,7 @@
     preferences.muted = !preferences.muted; savePreferences();
     if (audio.unlocked) setSoundEnabled(!preferences.muted); else updateSoundControls();
   }
-  function pauseAllSound() { stopLoops(); stopMusic(); if (audio.epic) document.body.dataset.epicSuspended = "true"; if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().then(() => { document.body.dataset.audioState = audio.ctx.state; }); }
+  function pauseAllSound() { stopLoops(); if (game.state !== STATES.CELEBRATION) stopMusic(); if (audio.epic) document.body.dataset.epicSuspended = "true"; if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().then(() => { document.body.dataset.audioState = audio.ctx.state; }); }
   function resumeAllSound() { if (!audio.enabled || !audio.ctx) return; audio.ctx.resume().then(() => { document.body.dataset.audioState = audio.ctx.state; document.body.dataset.epicSuspended = "false"; syncSoundForState(); }); }
 
   function showState(nextState) {
@@ -588,7 +651,7 @@
       if (game.fish) { game.fish.element.remove(); game.fish = null; }
       game.storms.forEach((storm) => { storm.strikeUntil = 0; storm.element.classList.remove("is-striking"); });
     }
-    document.body.classList.toggle("motion-stopped", nextState !== STATES.SAILING);
+    document.body.classList.toggle("motion-stopped", ![STATES.SAILING, STATES.CELEBRATION].includes(nextState));
     uniqueScreens.forEach((screen) => { const active = screen === screens[nextState]; screen.hidden = !active; screen.inert = !active; screen.setAttribute("aria-hidden", active ? "false" : "true"); });
     syncSoundForState();
   }
@@ -839,7 +902,35 @@
   }
   function pauseGame() { if (![STATES.SAILING, STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) return; game.pauseSource = game.state; els.pausedMessage.textContent = game.state === STATES.SAILING ? MESSAGES.pausedSailing : MESSAGES.pausedThinking; els.pausedRestartButton.hidden = game.state !== STATES.SAILING; showState(STATES.PAUSED); pauseAllSound(); }
   function resumeGame() { if (game.state !== STATES.PAUSED || !game.pauseSource) return; const prior = game.pauseSource; game.pauseSource = null; game.lastFrameTime = performance.now(); showState(prior); resumeAllSound(); requestAnimationFrame(() => (prior === STATES.SAILING ? els.seaMap : els.ideaBox).focus({ preventScroll: true })); }
-  function playAgain() { game.level = 1; resetLevel(); showState(STATES.READY); renderIntroWindow(0); }
+  function buildCelebrationConfetti() {
+    const colors = ["#F7D154", "#E95B4E", "#3C9D57", "#8E55C5", "#FBF8F1", "#F39A4A", "#4FA3C7"];
+    els.celebrationConfetti.replaceChildren();
+    for (let index = 0; index < 32; index += 1) {
+      const piece = document.createElementNS("http://www.w3.org/2000/svg", index % 3 === 0 ? "circle" : "rect");
+      const x = ((index % 8) - 3.5) * 7, y = -12 - (index % 5) * 5;
+      piece.classList.add("confetti-piece"); piece.setAttribute("fill", colors[index % colors.length]); piece.setAttribute("stroke", "#1B1B1B"); piece.setAttribute("stroke-width", "1");
+      if (piece.tagName.toLowerCase() === "circle") { piece.setAttribute("cx", String(x)); piece.setAttribute("cy", String(y)); piece.setAttribute("r", String(2.8 + index % 2)); }
+      else { piece.setAttribute("x", String(x - 2.5)); piece.setAttribute("y", String(y - 4)); piece.setAttribute("width", String(5 + index % 3)); piece.setAttribute("height", String(8 + index % 4)); piece.setAttribute("rx", "1"); }
+      piece.style.setProperty("--confetti-x", `${-118 + (index * 47) % 236}px`); piece.style.setProperty("--confetti-y", `${105 + (index * 31) % 132}px`); piece.style.setProperty("--confetti-turn", `${360 + (index % 5) * 180}deg`); piece.style.setProperty("--confetti-duration", `${2.5 + (index % 7) * .23}s`); piece.style.setProperty("--confetti-delay", `${-(index % 11) * .31}s`);
+      els.celebrationConfetti.appendChild(piece);
+    }
+  }
+  function setCelebrationBoatPosition() { els.celebrationBoat.setAttribute("transform", `translate(${celebration.boat.x} ${celebration.boat.y})`); }
+  function queueCelebrationMove(direction, now = performance.now()) {
+    if (game.state !== STATES.CELEBRATION || now - celebration.lastMoveAt < MOVE_DELAY_MS) return false;
+    celebration.lastMoveAt = now;
+    if (direction === "left") celebration.boat.x -= MAP.step; if (direction === "right") celebration.boat.x += MAP.step;
+    if (direction === "up") celebration.boat.y -= MAP.step; if (direction === "down") celebration.boat.y += MAP.step;
+    celebration.boat.x = clamp(celebration.boat.x, 68, 692); celebration.boat.y = clamp(celebration.boat.y, 75, 370); setCelebrationBoatPosition(); return true;
+  }
+  function openCelebrationScene() {
+    stopMusic(0); audio.musicFadeUntil = 0; celebration.boat.x = 380; celebration.boat.y = 270; celebration.lastMoveAt = -Infinity; setCelebrationBoatPosition(); buildCelebrationConfetti();
+    showState(STATES.CELEBRATION); requestAnimationFrame(() => els.celebrationMap.focus({ preventScroll: true }));
+  }
+  function playAgain() { game.level = 1; resetLevel(); renderIntroWindow(0); showState(STATES.READY); }
+  function leaveCelebration(callback) {
+    stopMusic(SOUND_VOLUME.celebrationFadeOut); audio.musicFadeUntil = performance.now() + SOUND_VOLUME.celebrationFadeOut * 1000; document.body.dataset.musicFadeOut = String(SOUND_VOLUME.celebrationFadeOut); callback();
+  }
 
   const intro = { index: 0, reading: false, complete: false, words: [], nextWord: 0, timers: [], fanfarePlayed: false };
   const INTRO_PENTATONIC = Object.freeze([523.25, 587.33, 659.25, 783.99, 880]);
@@ -1028,6 +1119,7 @@
       }
       return;
     }
+    if (game.state === STATES.CELEBRATION && directions[event.key]) { event.preventDefault(); if (!event.repeat) queueCelebrationMove(directions[event.key]); return; }
     if (game.state === STATES.READY && ["1", "2", "3"].includes(event.key)) { startLevel(Number(event.key)); return; }
     /* Tester-only keys: Alt+Shift+B opens a hit; Alt+Shift+G reaches the goal. */
     if (game.state === STATES.SAILING && event.altKey && event.shiftKey && event.code === "KeyB") { event.preventDefault(); const active = game.storms.find((storm) => storm.active); if (active) openBrainstorm(active.id); return; }
@@ -1040,22 +1132,23 @@
     if (!event.repeat) queueMove(directions[event.key]);
   });
   document.querySelectorAll(".steering .direction-button").forEach((button) => button.addEventListener("click", () => queueMove(button.dataset.direction)));
+  document.querySelectorAll(".celebration-steering .direction-button").forEach((button) => button.addEventListener("click", () => queueCelebrationMove(button.dataset.direction)));
   els.ideaBox.addEventListener("input", () => { els.characterCount.textContent = `${els.ideaBox.value.length} / 500`; updateFinishButton(); });
-  els.finishIdeaButton.addEventListener("click", finishIdeaEarly); els.yesButton.addEventListener("click", calmCurrentStorm); els.noButton.addEventListener("click", sinkBoat); els.unsureButton.addEventListener("click", sinkBoat); els.tryAgainButton.addEventListener("click", () => startLevel(game.level)); els.nextLevelButton.addEventListener("click", () => startLevel(game.level + 1)); els.startLevel3Button.addEventListener("click", () => startLevel(3)); els.playAgainButton.addEventListener("click", playAgain); els.pauseButton.addEventListener("click", pauseGame); els.restartButton.addEventListener("click", () => startLevel(game.level)); els.pausedRestartButton.addEventListener("click", () => startLevel(game.level)); els.resumeButton.addEventListener("click", resumeGame);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) { pauseGame(); pauseAllSound(); } else if (game.state === STATES.READY) resumeAllSound(); });
+  els.finishIdeaButton.addEventListener("click", finishIdeaEarly); els.yesButton.addEventListener("click", calmCurrentStorm); els.noButton.addEventListener("click", sinkBoat); els.unsureButton.addEventListener("click", sinkBoat); els.tryAgainButton.addEventListener("click", () => startLevel(game.level)); els.nextLevelButton.addEventListener("click", () => startLevel(game.level + 1)); els.startLevel3Button.addEventListener("click", () => startLevel(3)); els.playAgainButton.addEventListener("click", openCelebrationScene); els.celebrationPlayAgain.addEventListener("click", () => leaveCelebration(playAgain)); els.celebrationBack.addEventListener("click", (event) => { event.preventDefault(); const destination = els.celebrationBack.href; stopMusic(SOUND_VOLUME.celebrationFadeOut); document.body.dataset.musicFadeOut = String(SOUND_VOLUME.celebrationFadeOut); window.setTimeout(() => { window.location.href = destination; }, SOUND_VOLUME.celebrationFadeOut * 1000); }); els.pauseButton.addEventListener("click", pauseGame); els.restartButton.addEventListener("click", () => startLevel(game.level)); els.pausedRestartButton.addEventListener("click", () => startLevel(game.level)); els.resumeButton.addEventListener("click", resumeGame);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { pauseGame(); pauseAllSound(); } else if ([STATES.READY, STATES.CELEBRATION].includes(game.state)) resumeAllSound(); });
   window.addEventListener("blur", () => { window.setTimeout(() => { if (!document.hasFocus()) { pauseGame(); pauseAllSound(); } }, 80); });
-  window.addEventListener("focus", () => { if (game.state === STATES.READY) resumeAllSound(); });
+  window.addEventListener("focus", () => { if ([STATES.READY, STATES.CELEBRATION].includes(game.state)) resumeAllSound(); });
 
   window.__brainsailTest = Object.freeze({
-    getState: () => ({ state: game.state, level: game.level, challengeType: game.challengeType, stormCount: game.storms.length, activeStorms: game.storms.filter((s) => s.active).length, stormsStarted: game.stormsStarted, boat: { ...game.boat }, calmed: game.calmed, stormHits: game.stormHits, seconds: Math.ceil(game.remainingSeconds), selectedWord: game.selectedWord, answering: game.answering, tutorialOpen: tutorial.open, introWindow: intro.index, introStatus: document.body.dataset.introStatus, brainstormExampleOpen: !els.brainstormExamplePanel.hidden }),
+    getState: () => ({ state: game.state, level: game.level, challengeType: game.challengeType, stormCount: game.storms.length, activeStorms: game.storms.filter((s) => s.active).length, stormsStarted: game.stormsStarted, boat: { ...game.boat }, celebrationBoat: { ...celebration.boat }, calmed: game.calmed, stormHits: game.stormHits, seconds: Math.ceil(game.remainingSeconds), selectedWord: game.selectedWord, answering: game.answering, tutorialOpen: tutorial.open, introWindow: intro.index, introStatus: document.body.dataset.introStatus, brainstormExampleOpen: !els.brainstormExamplePanel.hidden }),
     startLevel, openBrainstorm: (id = 0) => openBrainstorm(id), reachGoal: (withHit = true) => { game.stormHits = withHit ? 1 : 0; Object.assign(game.boat, MAP.goal); setBoatPosition(); checkSailingEvents(performance.now()); }, expireClock: () => { if ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) finishClock(); }, setIdea: (text) => { els.ideaBox.value = text; els.ideaBox.dispatchEvent(new Event("input", { bubbles: true })); }, stormData: STORM_DATA,
     forceLightning: () => { game.nextLightningAt = game.visualTime; }, forceFish: (color) => { if (game.fish) { game.fish.element.remove(); game.fish = null; } launchFish(color); },
     getPolishState: () => ({ visualTime: game.visualTime, lightning: game.storms.filter((s) => s.element.classList.contains("is-striking")).length, fishColor: game.fish && game.fish.color, soundEnabled: audio.enabled, audioState: audio.ctx ? audio.ctx.state : "not-created", volume: preferences.volume, muted: preferences.muted, masterGain: audio.master ? audio.master.gain.value : null, limiter: audio.limiter ? { threshold: audio.limiter.threshold.value, ratio: audio.limiter.ratio.value } : null, effectsGain: audio.effectsGain ? audio.effectsGain.gain.value : null, timerGain: audio.timerGain ? audio.timerGain.gain.value : null, soundEvents: { ...audio.eventCounts } }),
     getStormPositions: () => game.storms.map((storm) => ({ id: storm.id, x: storm.x, y: storm.y, phase: storm.phase, rotation: storm.rotation, nextChangeAt: storm.nextChangeAt, active: storm.active })),
     getPathChangeState: () => ({ tuning: STORM_PATH_CHANGES[game.level] || null, warnings: game.pathWarnings.map((entry) => ({ ...entry })), changes: game.pathChanges.map((entry) => ({ ...entry })), safeZone: { ...START_SAFE_ZONE }, boatHitDiameter: BOAT_HIT_DIAMETER, moveDelayMs: MOVE_DELAY_MS, step: MAP.step }),
     queueMove, tutorialStep,
-    getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial("replay"), completeTutorial: finishTutorial, openBrainstormExample, closeBrainstormExample,
-    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") }),
+    getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial("replay"), completeTutorial: finishTutorial, openBrainstormExample, closeBrainstormExample, openCelebrationScene, queueCelebrationMove,
+    getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, loopCount: audio.music ? audio.music.loopCount : Number(document.body.dataset.musicLoopCount || 0), menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing"), celebrationLoopSeconds: musicLoopSeconds("celebration") }),
     getEpicState: () => ({ active: Boolean(audio.epic), bpm: SOUND_VOLUME.epicBpm, bars: SOUND_VOLUME.epicBars, loopSeconds: SOUND_VOLUME.epicBars * 4 * 60 / SOUND_VOLUME.epicBpm, loopCount: audio.epic ? audio.epic.loopCount : Number(document.body.dataset.epicLoopCount || 0), level: document.body.dataset.epicLevel, scheduler: document.body.dataset.epicScheduler, theme: document.body.dataset.epicTheme, suspended: document.body.dataset.epicSuspended, masterGain: document.body.dataset.masterGain })
   });
   updateSoundControls(); renderIntroWindow(0); showState(STATES.READY); requestAnimationFrame(updateFrame);

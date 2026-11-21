@@ -356,6 +356,25 @@ p { margin: 0; }
 .triangle-left { border-top: 11px solid transparent; border-right: 18px solid var(--ink); border-bottom: 11px solid transparent; }
 .triangle-right { border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-left: 18px solid var(--ink); }
 
+.celebration-header { justify-content: center; margin-bottom: clamp(14px, 3vw, 28px); text-align: center; }
+.celebration-header h1 { max-width: 850px; font-size: clamp(2rem, 5.4vw, 4rem); line-height: 1.04; }
+.celebration-map { overflow: hidden; }
+.celebration-map svg { display: block; width: 100%; height: auto; }
+.celebration-sun .sun-rays { transform-box: view-box; transform-origin: 75px 75px; animation: sun-rays-turn 18s linear infinite; }
+.happy-cloud { pointer-events: none; will-change: translate; animation: happy-cloud-drift 9s ease-in-out infinite alternate; }
+.happy-cloud-two { animation-duration: 11s; animation-delay: -3s; }
+.happy-cloud-three { animation-duration: 13s; animation-delay: -7s; }
+.celebration-boat-art { transform-box: fill-box; transform-origin: center bottom; animation: celebration-boat-bob 2.2s ease-in-out infinite; }
+.celebration-princess { pointer-events: none; }
+.waving-arm { fill: none; stroke: #F4CFB7; stroke-width: 4.2; stroke-linecap: round; transform-box: fill-box; transform-origin: bottom center; animation: celebration-wave 1.15s ease-in-out infinite alternate; }
+.waving-arm-hero { stroke: #FBF8F1; animation-delay: -.42s; }
+.happy-crab { will-change: translate, rotate; animation: happy-crab-dance .78s ease-in-out infinite alternate; }
+.happy-crab-two { animation-delay: -.38s; }
+.confetti-piece { opacity: 0; transform-box: fill-box; transform-origin: center; will-change: transform, opacity; animation: confetti-fall var(--confetti-duration) linear infinite; animation-delay: var(--confetti-delay); }
+.celebration-volume { justify-content: center; margin: 1rem auto .3rem; }
+.celebration-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; margin-top: .65rem; }
+.celebration-links a, .celebration-links .text-button { color: var(--ink); font-size: .94rem; font-weight: 800; text-decoration: underline; text-underline-offset: .25rem; }
+
 .paper-card {
   position: relative;
   padding: clamp(20px, 5vw, 52px);
@@ -717,6 +736,31 @@ body.motion-stopped .fish-splash {
   from { opacity: .9; transform: scale(.35); }
   to { opacity: 0; transform: scale(1.4); }
 }
+@keyframes sun-rays-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes happy-cloud-drift {
+  from { translate: -9px 1px; }
+  to { translate: 13px -5px; }
+}
+@keyframes celebration-boat-bob {
+  0%, 100% { transform: translateY(1px) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+@keyframes celebration-wave {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(16deg); }
+}
+@keyframes happy-crab-dance {
+  from { translate: -5px 0; rotate: -5deg; }
+  to { translate: 5px -2px; rotate: 5deg; }
+}
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 1; }
+  78% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-turn)); }
+}
 
 @media (max-width: 560px) {
   .game-shell { width: min(100% - 20px, 980px); padding: 18px 0 30px; }
@@ -771,6 +815,8 @@ body.motion-stopped .fish-splash {
   .tutorial-demo { grid-template-columns: 1fr; }
   .tutorial-sea { max-height: 150px; }
   .about-draft-grid { grid-template-columns: 1fr; }
+  .celebration-header h1 { font-size: 1.75rem; }
+  .celebration-volume { width: 100%; }
 }
 
 @media (max-width: 560px), (hover: none) and (pointer: coarse) {
@@ -790,4 +836,7 @@ body.motion-stopped .fish-splash {
   .read-word { transform: none !important; }
   .intro-button.is-lit { animation: none !important; }
   .fish { display: none; }
+  .celebration-sun .sun-rays, .happy-cloud, .celebration-boat-art, .waving-arm, .happy-crab, .confetti-piece { animation: none !important; translate: none !important; rotate: none !important; transform: none !important; }
+  .confetti-piece { opacity: .9; }
+  .confetti-piece:nth-child(n+9) { display: none; }
 }
