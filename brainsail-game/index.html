@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=opening-polish-no-auto">
+  <link rel="stylesheet" href="style.css?v=rules-quotes-double-wow">
 </head>
 <body>
   <!-- Artwork copied from Part 6 of brainsail-proposal/index.html. -->
@@ -258,6 +258,14 @@
           <button id="unsure-button" class="button" type="button"></button>
         </div>
       </div>
+      <div id="double-wow-result" class="double-wow-result" hidden>
+        <h2>Great thinking. On to Level 3.</h2>
+        <figure class="rescue-quote">
+          <blockquote id="double-wow-quote-text"></blockquote>
+          <figcaption id="double-wow-quote-attribution">Edward de Bono</figcaption>
+        </figure>
+        <button id="start-level-3-button" class="button button-primary" type="button">Start Level 3</button>
+      </div>
     </section>
 
     <section id="paused-screen" class="screen paper-card end-screen" aria-labelledby="paused-title" hidden>
@@ -281,6 +289,10 @@
       <p class="eyebrow">Level complete</p>
       <h1 id="complete-title">Princess rescued!</h1>
       <p id="complete-message"></p>
+      <figure class="rescue-quote">
+        <blockquote id="complete-quote-text"></blockquote>
+        <figcaption id="complete-quote-attribution">Edward de Bono</figcaption>
+      </figure>
       <button id="next-level-button" class="button button-primary" type="button">Start Next Level</button>
     </section>
 
@@ -288,6 +300,10 @@
       <p class="eyebrow">Game complete</p>
       <h1 id="game-complete-title">All three levels complete!</h1>
       <p id="game-complete-message"></p>
+      <figure class="rescue-quote">
+        <blockquote id="game-complete-quote-text"></blockquote>
+        <figcaption id="game-complete-quote-attribution">Edward de Bono</figcaption>
+      </figure>
       <button id="play-again-button" class="button button-primary" type="button">Play Again</button>
     </section>
 
@@ -345,6 +361,6 @@
   </main>
 
   <script src="banks.js"></script>
-  <script src="game.js?v=opening-polish-no-auto"></script>
+  <script src="game.js?v=rules-quotes-double-wow"></script>
 </body>
 </html>

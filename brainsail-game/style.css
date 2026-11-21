@@ -562,6 +562,42 @@ label[for="idea-box"] { display: block; margin-bottom: .35rem; font-weight: 800;
 }
 .end-screen h1 { margin-bottom: 1rem; }
 .end-screen > p:not(.eyebrow, .stage-note) { margin-bottom: 1.5rem; font-size: clamp(1.05rem, 2.5vw, 1.25rem); }
+
+.rescue-quote {
+  width: min(100%, 46rem);
+  margin: 1.5rem 0 1.75rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 3px solid var(--ink);
+  border-left-width: 8px;
+  border-radius: 8px 15px 7px 12px;
+  background: color-mix(in srgb, var(--sun) 16%, var(--paper));
+  box-shadow: 4px 5px 0 rgb(31 36 48 / 14%);
+}
+
+.rescue-quote blockquote {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: "Gochi Hand", "Comic Sans MS", cursive;
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  line-height: 1.24;
+}
+
+.rescue-quote figcaption {
+  margin-top: 0.8rem;
+  font-weight: 850;
+}
+
+.double-wow-result {
+  margin-top: 1.25rem;
+  padding-top: 1.15rem;
+  border-top: 3px solid var(--ink);
+}
+
+.double-wow-result h2 {
+  max-width: 42rem;
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+}
 .stage-note { margin-top: 1rem; font-weight: 800; }
 
 .about-draft {
