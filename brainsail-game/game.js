@@ -100,20 +100,24 @@
       { type: "loop", cx: 520, cy: 218, rx: 190, ry: 184, speed: 0.88, startAngle: 4.35 }
     ]) }),
     2: Object.freeze({ visualWidth: 176, visualHeight: 134, hitRadius: 80, paths: Object.freeze([
-      { type: "loop", cx: 500, cy: 218, rx: 170, ry: 176, speed: 0.94, startAngle: 0.35 },
-      { type: "loop", cx: 510, cy: 220, rx: 180, ry: 184, speed: -0.88, startAngle: 2.2 },
-      { type: "loop", cx: 520, cy: 218, rx: 190, ry: 186, speed: 1.02, startAngle: 4.25 },
-      { type: "loop", cx: 515, cy: 220, rx: 185, ry: 180, speed: 0.76, startAngle: 1.1 }
+      { type: "loop", cx: 525, cy: 220, rx: 145, ry: 200, speed: 1.125, startAngle: 0 },
+      { type: "loop", cx: 525, cy: 220, rx: 145, ry: 200, speed: 1.125, startAngle: 1.5707963268 },
+      { type: "loop", cx: 525, cy: 220, rx: 145, ry: 200, speed: 1.125, startAngle: 3.1415926536 },
+      { type: "loop", cx: 525, cy: 220, rx: 145, ry: 200, speed: 1.125, startAngle: 4.7123889804 }
     ]) }),
     3: Object.freeze({ visualWidth: 180, visualHeight: 138, hitRadius: 61, paths: Object.freeze([
-      { type: "loop", cx: 500, cy: 218, rx: 170, ry: 178, speed: 1.04, startAngle: 0.2 },
-      { type: "loop", cx: 505, cy: 220, rx: 175, ry: 180, speed: -0.98, startAngle: 2.05 },
-      { type: "loop", cx: 510, cy: 218, rx: 180, ry: 184, speed: 1.12, startAngle: 4.4 },
-      { type: "loop", cx: 515, cy: 220, rx: 185, ry: 188, speed: -0.74, startAngle: 5.2 },
-      { type: "loop", cx: 520, cy: 218, rx: 190, ry: 186, speed: 0.88, startAngle: 0.8 },
-      { type: "loop", cx: 525, cy: 220, rx: 195, ry: 190, speed: 0.96, startAngle: 3.5 },
-      { type: "loop", cx: 530, cy: 218, rx: 200, ry: 194, speed: 0.86, startAngle: 2.4 }
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 0 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 0.897597901 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 1.7951958021 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 2.6927937031 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 3.5903916041 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 4.4879895051 },
+      { type: "loop", cx: 570, cy: 220, rx: 190, ry: 200, speed: 1.41, startAngle: 5.3855874062 }
     ]) })
+  });
+  const STORM_PATH_CHANGES = Object.freeze({
+    2: Object.freeze({ loopsPerChange: 3, angleMin: 30, angleMax: 60, blendSeconds: 2.2, warningSeconds: 1, staggerSeconds: .08 }),
+    3: Object.freeze({ loopsPerChange: 2, angleMin: 40, angleMax: 90, blendSeconds: 2.2, warningSeconds: 1, staggerSeconds: .02 })
   });
   const LEVELS = Object.freeze({
     1: Object.freeze({ stormCount: 3, wordCount: 3, clockSeconds: 60, storms: STORM_DATA[1] }),
@@ -122,6 +126,8 @@
   });
   const MAP = Object.freeze({ width: 760, height: 440, start: { x: 115, y: 365 }, goal: { x: 686, y: 91 }, minX: 42, maxX: 718, minY: 42, maxY: 398, step: 24, goalRadius: 46 });
   const START_SAFE_ZONE = Object.freeze({ x: MAP.start.x, y: MAP.start.y, radius: 118 });
+  const MOVE_DELAY_MS = 120;
+  const BOAT_HIT_DIAMETER = 12;
   /*
    * LEVEL ISLAND ART
    * Decorative SVG paths and princess-island crabs live here. These values do
@@ -165,7 +171,7 @@
   const els = {
     introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), doubleWowResult: byId("double-wow-result"), doubleWowQuoteText: byId("double-wow-quote-text"), doubleWowQuoteAttribution: byId("double-wow-quote-attribution"), startLevel3Button: byId("start-level-3-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), completeQuoteText: byId("complete-quote-text"), completeQuoteAttribution: byId("complete-quote-attribution"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), gameCompleteQuoteText: byId("game-complete-quote-text"), gameCompleteQuoteAttribution: byId("game-complete-quote-attribution"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
-  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleDeck: [], lastExampleIndex: -1, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
+  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], lastMoveAt: -Infinity, graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleDeck: [], lastExampleIndex: -1, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null, pathRotationTargets: [], pathWarnings: [], pathChanges: [] };
   const frameRate = { startedAt: 0, frames: 0 };
 
   /*
@@ -601,8 +607,10 @@
     els.crabLayer.innerHTML = art.crabs.map(crabMarkup).join("");
     els.crabLayer.dataset.level = String(game.level);
   }
-  function stormPoint(path, phase) {
-    return { x: path.cx + Math.cos(phase) * path.rx, y: path.cy + Math.sin(phase) * path.ry };
+  function stormPoint(path, phase, rotation = 0) {
+    const localX = Math.cos(phase) * path.rx, localY = Math.sin(phase) * path.ry;
+    const cosine = Math.cos(rotation), sine = Math.sin(rotation);
+    return { x: path.cx + localX * cosine - localY * sine, y: path.cy + localX * sine + localY * cosine };
   }
   function stormRainMarkup(tuning, stormIndex) {
     const count = 8;
@@ -618,17 +626,43 @@
   }
   function createStorms() {
     els.stormLayer.replaceChildren(); const tuning = LEVELS[game.level].storms;
+    const changeTuning = STORM_PATH_CHANGES[game.level];
     game.storms = tuning.paths.map((path, index) => {
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g"); group.classList.add("storm"); group.dataset.stormId = String(index);
       group.style.setProperty("--storm-delay", `${(-index * .37).toFixed(2)}s`); group.dataset.rainDrops = "8";
       const x = -tuning.visualWidth / 2, y = -tuning.visualHeight / 2;
       group.innerHTML = `<ellipse class="storm-shadow" cx="0" cy="${Math.round(tuning.visualHeight * .40)}" rx="${Math.round(tuning.visualWidth * .32)}" ry="10"></ellipse><g class="storm-rain" aria-hidden="true">${stormRainMarkup(tuning, index)}</g><g class="storm-art"><g class="cloud-shake"><g class="cloud-puff"><use class="cloud-art" href="#bs-cloud" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use></g></g><use class="lightning-bolt" href="#bs-bolt" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use></g>`;
-      els.stormLayer.appendChild(group); return { id: index, path, phase: path.startAngle, x: 0, y: 0, active: true, element: group };
+      const changeInterval = changeTuning ? changeTuning.loopsPerChange * Math.PI * 2 / Math.abs(path.speed) : Infinity;
+      els.stormLayer.appendChild(group); return { id: index, path, phase: path.startAngle, rotation: 0, rotationFrom: 0, rotationTo: 0, blendStartedAt: -Infinity, changeCycle: 0, nextChangeAt: changeInterval + index * (changeTuning ? changeTuning.staggerSeconds : 0), warningFlashed: false, x: 0, y: 0, active: true, element: group };
     }); positionStorms();
+  }
+  function rotationTargetForCycle(cycle, tuning) {
+    if (Number.isFinite(game.pathRotationTargets[cycle])) return game.pathRotationTargets[cycle];
+    const prior = cycle > 0 ? rotationTargetForCycle(cycle - 1, tuning) : 0;
+    const direction = Math.random() < .5 ? -1 : 1;
+    const degrees = tuning.angleMin + Math.random() * (tuning.angleMax - tuning.angleMin);
+    game.pathRotationTargets[cycle] = prior + direction * degrees * Math.PI / 180;
+    return game.pathRotationTargets[cycle];
+  }
+  function updateStormPathChanges() {
+    const tuning = STORM_PATH_CHANGES[game.level]; if (!tuning) return;
+    game.storms.forEach((storm) => {
+      if (!storm.warningFlashed && game.visualTime >= storm.nextChangeAt - tuning.warningSeconds) {
+        storm.warningFlashed = true; storm.strikeUntil = Math.max(storm.strikeUntil || 0, game.visualTime + .38); storm.element.classList.add("is-striking");
+        game.pathWarnings.push({ stormId: storm.id, cycle: storm.changeCycle, time: game.visualTime, changeAt: storm.nextChangeAt });
+      }
+      if (game.visualTime >= storm.nextChangeAt) {
+        storm.rotationFrom = storm.rotation; storm.rotationTo = rotationTargetForCycle(storm.changeCycle, tuning); storm.blendStartedAt = storm.nextChangeAt;
+        game.pathChanges.push({ stormId: storm.id, cycle: storm.changeCycle, time: game.visualTime, scheduledAt: storm.nextChangeAt, angle: storm.rotationTo });
+        storm.changeCycle += 1; storm.nextChangeAt += tuning.loopsPerChange * Math.PI * 2 / Math.abs(storm.path.speed); storm.warningFlashed = false;
+      }
+      const progress = clamp((game.visualTime - storm.blendStartedAt) / tuning.blendSeconds, 0, 1);
+      storm.rotation = storm.rotationFrom + (storm.rotationTo - storm.rotationFrom) * progress;
+    });
   }
   function positionStorms() {
     game.storms.forEach((storm) => {
-      const p = stormPoint(storm.path, storm.phase);
+      const p = stormPoint(storm.path, storm.phase, storm.rotation);
       storm.x = p.x; storm.y = p.y; storm.element.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
     });
   }
@@ -734,11 +768,14 @@
   }
   function resetChallengeUi() { game.answering = false; game.selectedWord = null; els.ideaBox.value = ""; els.characterCount.textContent = "0 / 500"; els.finishIdeaButton.hidden = false; els.finishIdeaButton.disabled = true; els.timeUpPanel.hidden = true; els.doubleWowResult.hidden = true; els.brainstormExampleButton.hidden = true; closeBrainstormExample(); }
   function resetLevel() {
-    Object.assign(game.boat, MAP.start); game.stormsStarted = false; game.calmed = 0; game.stormHits = 0; game.currentStormId = null; game.pendingMoves.length = 0; game.graceUntil = performance.now() + GRACE_MS; game.remainingSeconds = LEVELS[game.level].clockSeconds; game.challengeType = null; game.visualTime = 0; game.nextLightningAt = 2.4; game.nextFishAt = 1.8; game.fish = null; game.lastTickSecond = null; els.fishLayer.replaceChildren(); resetChallengeUi();
+    Object.assign(game.boat, MAP.start); game.stormsStarted = false; game.calmed = 0; game.stormHits = 0; game.currentStormId = null; game.pendingMoves.length = 0; game.lastMoveAt = -Infinity; game.graceUntil = performance.now() + GRACE_MS; game.remainingSeconds = LEVELS[game.level].clockSeconds; game.challengeType = null; game.visualTime = 0; game.nextLightningAt = 2.4; game.nextFishAt = 1.8; game.fish = null; game.lastTickSecond = null; game.pathRotationTargets = []; game.pathWarnings = []; game.pathChanges = []; els.fishLayer.replaceChildren(); resetChallengeUi();
     els.sailingMessage.textContent = "Steer around the storms and reach your princess."; setBoatPosition(); updateIslandArt(); createStorms(); updateLabels();
   }
   function startLevel(level = game.level) { game.level = clamp(level, 1, 3); resetLevel(); showState(STATES.SAILING); requestAnimationFrame(() => els.seaMap.focus({ preventScroll: true })); }
-  function queueMove(direction) { if (game.state === STATES.SAILING) { game.stormsStarted = true; game.pendingMoves.push(direction); } }
+  function queueMove(direction, now = performance.now()) {
+    if (game.state !== STATES.SAILING || now - game.lastMoveAt < MOVE_DELAY_MS) return false;
+    game.lastMoveAt = now; game.stormsStarted = true; game.pendingMoves.push(direction); return true;
+  }
   function applyPendingMoves() {
     while (game.pendingMoves.length) { const d = game.pendingMoves.shift(); if (d === "left") game.boat.x -= MAP.step; if (d === "right") game.boat.x += MAP.step; if (d === "up") game.boat.y -= MAP.step; if (d === "down") game.boat.y += MAP.step; game.boat.x = clamp(game.boat.x, MAP.minX, MAP.maxX); game.boat.y = clamp(game.boat.y, MAP.minY, MAP.maxY); } setBoatPosition();
   }
@@ -900,7 +937,7 @@
     else startPostIntroFlow();
   }
 
-  const tutorial = { open: false, after: "replay", ready: false, steps: 0, x: 120, y: 70, timers: [], returnState: STATES.READY };
+  const tutorial = { open: false, after: "replay", ready: false, steps: 0, x: 120, y: 70, lastStepAt: -Infinity, timers: [], returnState: STATES.READY };
   function clearTutorialTimers() { tutorial.timers.forEach((timer) => window.clearTimeout(timer)); tutorial.timers.length = 0; }
   function setTutorialGhost() { els.tutorialGhost.setAttribute("transform", `translate(${tutorial.x} ${tutorial.y})`); }
   function moveTutorialGhost(direction) {
@@ -916,7 +953,7 @@
     });
   }
   function makeTutorialInteractive() {
-    tutorial.ready = true; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; setTutorialGhost();
+    tutorial.ready = true; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.lastStepAt = -Infinity; setTutorialGhost();
     els.tutorial.classList.add("is-ready"); els.tutorialStatus.textContent = "Your turn: press any arrow.";
     const firstInput = els.tutorial.querySelector(".tutorial-input"); if (firstInput) firstInput.focus({ preventScroll: true });
   }
@@ -939,13 +976,15 @@
     if (after === "intro") { startLevel(1); return; }
     showState(returnState); requestAnimationFrame(() => (returnState === STATES.SAILING ? els.seaMap : els.introButton).focus({ preventScroll: true }));
   }
-  function tutorialStep(direction) {
-    if (!tutorial.open || !tutorial.ready) return;
+  function tutorialStep(direction, now = performance.now()) {
+    if (!tutorial.open || !tutorial.ready || now - tutorial.lastStepAt < MOVE_DELAY_MS) return false;
+    tutorial.lastStepAt = now;
     moveTutorialGhost(direction); tutorial.steps += 1; els.tutorialStatus.textContent = `${tutorial.steps} of 3 practice steps`;
     if (tutorial.steps >= 3) { els.tutorialStatus.textContent = "Ready to sail!"; tutorial.timers.push(window.setTimeout(finishTutorial, reducedMotion.matches ? 0 : 260)); }
+    return true;
   }
   function openSailingTutorial(after = "replay") {
-    clearTutorialTimers(); tutorial.open = true; tutorial.after = after; tutorial.ready = false; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.returnState = game.state;
+    clearTutorialTimers(); tutorial.open = true; tutorial.after = after; tutorial.ready = false; tutorial.steps = 0; tutorial.x = 120; tutorial.y = 70; tutorial.lastStepAt = -Infinity; tutorial.returnState = game.state;
     setTutorialGhost(); els.tutorial.classList.remove("is-ready"); els.tutorialStatus.textContent = "Watch the boat follow the arrows."; els.tutorial.hidden = false;
     requestAnimationFrame(() => els.skipTutorial.focus({ preventScroll: true })); runTutorialDemo();
   }
@@ -956,7 +995,7 @@
     if (now - frameRate.startedAt >= 2000) { document.body.dataset.frameRate = (frameRate.frames / ((now - frameRate.startedAt) / 1000)).toFixed(1); frameRate.startedAt = now; frameRate.frames = 0; }
     if (!game.lastFrameTime) game.lastFrameTime = now; const elapsed = Math.min((now - game.lastFrameTime) / 1000, 0.1); game.lastFrameTime = now;
     if (game.state === STATES.SAILING && !tutorial.open) {
-      game.visualTime += elapsed; game.storms.forEach((s) => { if (s.active && game.stormsStarted) s.phase += s.path.speed * elapsed; }); positionStorms(); applyPendingMoves(); if (game.stormsStarted) updateLightning(); updateFish(); updateRainDistance(); checkSailingEvents(now);
+      game.visualTime += elapsed; game.storms.forEach((s) => { if (s.active && game.stormsStarted) s.phase += s.path.speed * elapsed; }); if (game.stormsStarted) updateStormPathChanges(); positionStorms(); applyPendingMoves(); if (game.stormsStarted) updateLightning(); updateFish(); updateRainDistance(); checkSailingEvents(now);
     } else if ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) && game.remainingSeconds > 0 && !game.answering) {
       game.remainingSeconds = Math.max(0, game.remainingSeconds - elapsed); const shownSecond = Math.ceil(game.remainingSeconds); els.clock.textContent = formatClock(game.remainingSeconds);
       if (shownSecond > 0 && shownSecond !== game.lastTickSecond) playSound("tick", { urgent: shownSecond <= 10 }); game.lastTickSecond = shownSecond;
@@ -982,7 +1021,13 @@
   document.addEventListener("keydown", (event) => {
     const directions = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
     if (event.key === "Escape" && !els.brainstormExamplePanel.hidden) { event.preventDefault(); closeBrainstormExample(true); return; }
-    if (tutorial.open) { if (directions[event.key] && tutorial.ready) { event.preventDefault(); tutorialStep(directions[event.key]); } return; }
+    if (tutorial.open) {
+      if (directions[event.key] && tutorial.ready) {
+        event.preventDefault();
+        if (!event.repeat) tutorialStep(directions[event.key]);
+      }
+      return;
+    }
     if (game.state === STATES.READY && ["1", "2", "3"].includes(event.key)) { startLevel(Number(event.key)); return; }
     /* Tester-only keys: Alt+Shift+B opens a hit; Alt+Shift+G reaches the goal. */
     if (game.state === STATES.SAILING && event.altKey && event.shiftKey && event.code === "KeyB") { event.preventDefault(); const active = game.storms.find((storm) => storm.active); if (active) openBrainstorm(active.id); return; }
@@ -990,7 +1035,9 @@
     if (game.state === STATES.SAILING && event.altKey && event.shiftKey && event.code === "KeyL") { event.preventDefault(); game.nextLightningAt = game.visualTime; updateLightning(); return; }
     if (game.state === STATES.SAILING && event.altKey && event.shiftKey && event.code === "KeyF") { event.preventDefault(); if (game.fish) { game.fish.element.remove(); game.fish = null; } launchFish(); return; }
     if ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state) && event.altKey && event.shiftKey && event.code === "KeyT") { event.preventDefault(); game.remainingSeconds = 10.05; game.lastTickSecond = 11; els.clock.textContent = formatClock(game.remainingSeconds); return; }
-    if (!directions[event.key] || game.state !== STATES.SAILING) return; event.preventDefault(); queueMove(directions[event.key]);
+    if (!directions[event.key] || game.state !== STATES.SAILING) return;
+    event.preventDefault();
+    if (!event.repeat) queueMove(directions[event.key]);
   });
   document.querySelectorAll(".steering .direction-button").forEach((button) => button.addEventListener("click", () => queueMove(button.dataset.direction)));
   els.ideaBox.addEventListener("input", () => { els.characterCount.textContent = `${els.ideaBox.value.length} / 500`; updateFinishButton(); });
@@ -1004,7 +1051,9 @@
     startLevel, openBrainstorm: (id = 0) => openBrainstorm(id), reachGoal: (withHit = true) => { game.stormHits = withHit ? 1 : 0; Object.assign(game.boat, MAP.goal); setBoatPosition(); checkSailingEvents(performance.now()); }, expireClock: () => { if ([STATES.BRAINSTORM, STATES.LUCKY].includes(game.state)) finishClock(); }, setIdea: (text) => { els.ideaBox.value = text; els.ideaBox.dispatchEvent(new Event("input", { bubbles: true })); }, stormData: STORM_DATA,
     forceLightning: () => { game.nextLightningAt = game.visualTime; }, forceFish: (color) => { if (game.fish) { game.fish.element.remove(); game.fish = null; } launchFish(color); },
     getPolishState: () => ({ visualTime: game.visualTime, lightning: game.storms.filter((s) => s.element.classList.contains("is-striking")).length, fishColor: game.fish && game.fish.color, soundEnabled: audio.enabled, audioState: audio.ctx ? audio.ctx.state : "not-created", volume: preferences.volume, muted: preferences.muted, masterGain: audio.master ? audio.master.gain.value : null, limiter: audio.limiter ? { threshold: audio.limiter.threshold.value, ratio: audio.limiter.ratio.value } : null, effectsGain: audio.effectsGain ? audio.effectsGain.gain.value : null, timerGain: audio.timerGain ? audio.timerGain.gain.value : null, soundEvents: { ...audio.eventCounts } }),
-    getStormPositions: () => game.storms.map((storm) => ({ id: storm.id, x: storm.x, y: storm.y, phase: storm.phase, active: storm.active })),
+    getStormPositions: () => game.storms.map((storm) => ({ id: storm.id, x: storm.x, y: storm.y, phase: storm.phase, rotation: storm.rotation, nextChangeAt: storm.nextChangeAt, active: storm.active })),
+    getPathChangeState: () => ({ tuning: STORM_PATH_CHANGES[game.level] || null, warnings: game.pathWarnings.map((entry) => ({ ...entry })), changes: game.pathChanges.map((entry) => ({ ...entry })), safeZone: { ...START_SAFE_ZONE }, boatHitDiameter: BOAT_HIT_DIAMETER, moveDelayMs: MOVE_DELAY_MS, step: MAP.step }),
+    queueMove, tutorialStep,
     getPreferences: () => ({ ...preferences }), openTutorial: () => openSailingTutorial("replay"), completeTutorial: finishTutorial, openBrainstormExample, closeBrainstormExample,
     getMusicState: () => ({ theme: audio.music && audio.music.theme, schedulerRunning: Boolean(audio.music && audio.music.timer), voices: audio.voices.size, level: document.body.dataset.musicLevel, form: audio.music ? MUSIC[audio.music.theme].form : null, menuLoopSeconds: musicLoopSeconds("menu"), sailingLoopSeconds: musicLoopSeconds("sailing") }),
     getEpicState: () => ({ active: Boolean(audio.epic), bpm: SOUND_VOLUME.epicBpm, bars: SOUND_VOLUME.epicBars, loopSeconds: SOUND_VOLUME.epicBars * 4 * 60 / SOUND_VOLUME.epicBpm, loopCount: audio.epic ? audio.epic.loopCount : Number(document.body.dataset.epicLoopCount || 0), level: document.body.dataset.epicLevel, scheduler: document.body.dataset.epicScheduler, theme: document.body.dataset.epicTheme, suspended: document.body.dataset.epicSuspended, masterGain: document.body.dataset.masterGain })
