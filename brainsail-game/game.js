@@ -165,8 +165,7 @@
   const els = {
     introFullText: byId("intro-full-text"), introKicker: byId("intro-kicker"), introTitle: byId("intro-title"), introBody: byId("intro-body"), introFootnote: byId("intro-footnote"), osbornSketch: byId("osborn-sketch"), introButton: byId("intro-button"), skipIntro: byId("skip-intro"), levelLabel: byId("level-label"), seaMap: byId("sea-map"), boat: byId("boat"), heroIslandSand: byId("hero-island-sand"), heroIslandLand: byId("hero-island-land"), princessIslandSand: byId("princess-island-sand"), princessIslandLand: byId("princess-island-land"), crabLayer: byId("crab-layer"), stormLayer: byId("storm-layer"), fishLayer: byId("fish-layer"), stormCounter: byId("storm-counter"), sailingMessage: byId("sailing-message"), pauseButton: byId("pause-button"), restartButton: byId("restart-button"), brainstormEyebrow: document.querySelector("#brainstorm-screen .eyebrow"), brainstormTitle: byId("brainstorm-title"), brainstormInstructions: byId("brainstorm-instructions"), brainstormExampleButton: byId("brainstorm-example-button"), brainstormExamplePanel: byId("brainstorm-example-panel"), brainstormExampleClose: byId("brainstorm-example-close"), brainstormExampleProblem: byId("brainstorm-example-problem"), brainstormExampleWord: byId("brainstorm-example-word"), brainstormExampleIdea: byId("brainstorm-example-idea"), problemBlock: byId("problem-block"), problemText: byId("problem-text"), wordCards: byId("word-cards"), ideaBox: byId("idea-box"), characterCount: byId("character-count"), finishIdeaButton: byId("finish-idea-button"), clock: byId("clock"), timeUpPanel: byId("time-up-panel"), timeUpQuestion: byId("time-up-question"), yesButton: byId("yes-button"), noButton: byId("no-button"), unsureButton: byId("unsure-button"), doubleWowResult: byId("double-wow-result"), doubleWowQuoteText: byId("double-wow-quote-text"), doubleWowQuoteAttribution: byId("double-wow-quote-attribution"), startLevel3Button: byId("start-level-3-button"), pausedMessage: byId("paused-message"), resumeButton: byId("resume-button"), pausedRestartButton: byId("paused-restart-button"), sunkMessage: byId("sunk-message"), tryAgainButton: byId("try-again-button"), completeMessage: byId("complete-message"), completeQuoteText: byId("complete-quote-text"), completeQuoteAttribution: byId("complete-quote-attribution"), nextLevelButton: byId("next-level-button"), gameCompleteMessage: byId("game-complete-message"), gameCompleteQuoteText: byId("game-complete-quote-text"), gameCompleteQuoteAttribution: byId("game-complete-quote-attribution"), playAgainButton: byId("play-again-button"), tutorial: byId("sailing-tutorial"), tutorialStatus: byId("tutorial-status"), tutorialGhost: byId("tutorial-ghost-boat"), skipTutorial: byId("skip-tutorial")
   };
-  const EXAMPLE_AUTO_FOLD_MS = 8000;
-  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, exampleFoldTimer: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
+  const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleDeck: [], lastExampleIndex: -1, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
   const frameRate = { startedAt: 0, frames: 0 };
 
   /*
@@ -689,19 +688,36 @@
     const closeness = clamp(1 - nearest / 260, 0, 1); const target = SOUND_VOLUME.ambience + closeness * SOUND_VOLUME.rainProximity; audio.ambientGain.gain.setTargetAtTime(target, audio.ctx.currentTime, .12); document.body.dataset.rainGain = target.toFixed(4);
   }
   function updateLabels() { els.levelLabel.textContent = `Level ${game.level} of 3`; els.stormCounter.textContent = `Storms calmed ${game.calmed} of ${LEVELS[game.level].stormCount}`; }
+  function shuffleExampleDeck(indices) {
+    const shuffled = [...indices];
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    if (shuffled.length > 1 && shuffled[0] === game.lastExampleIndex) shuffled.push(shuffled.shift());
+    return shuffled;
+  }
+  function normalizeExampleText(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function exampleMatchesCurrentBrainstorm(example) {
+    const currentProblem = normalizeExampleText(els.problemText.textContent);
+    const currentWords = new Set([...els.wordCards.querySelectorAll("button")].map((button) => normalizeExampleText(button.textContent)));
+    return normalizeExampleText(example.problem) === currentProblem || currentWords.has(normalizeExampleText(example.word));
+  }
   function loadNextBrainstormExample() {
-    const example = BRAINSTORM_EXAMPLES[game.exampleIndex % BRAINSTORM_EXAMPLES.length];
-    game.exampleIndex = (game.exampleIndex + 1) % BRAINSTORM_EXAMPLES.length;
+    if (!game.exampleDeck.length) game.exampleDeck = shuffleExampleDeck(BRAINSTORM_EXAMPLES.map((_, index) => index));
+    let deckPosition = game.exampleDeck.findIndex((index) => !exampleMatchesCurrentBrainstorm(BRAINSTORM_EXAMPLES[index]));
+    if (deckPosition < 0) {
+      const eligible = BRAINSTORM_EXAMPLES.map((_, index) => index).filter((index) => !exampleMatchesCurrentBrainstorm(BRAINSTORM_EXAMPLES[index]));
+      game.exampleDeck = shuffleExampleDeck(eligible); deckPosition = 0;
+    }
+    const exampleIndex = game.exampleDeck.splice(deckPosition, 1)[0];
+    game.lastExampleIndex = exampleIndex;
+    const example = BRAINSTORM_EXAMPLES[exampleIndex];
     els.brainstormExampleProblem.textContent = example.problem;
     els.brainstormExampleWord.textContent = example.word;
     els.brainstormExampleIdea.textContent = example.idea;
   }
-  function cancelExampleAutoFold() {
-    if (!game.exampleFoldTimer) return;
-    window.clearTimeout(game.exampleFoldTimer); game.exampleFoldTimer = 0;
-  }
   function closeBrainstormExample(returnFocus = false) {
-    cancelExampleAutoFold();
     els.brainstormExamplePanel.hidden = true;
     els.brainstormExampleButton.hidden = game.state !== STATES.BRAINSTORM;
     screens[STATES.BRAINSTORM].classList.remove("example-is-open");
@@ -712,10 +728,9 @@
   }
   function openBrainstormExample(options = {}) {
     if (game.state !== STATES.BRAINSTORM) return;
-    cancelExampleAutoFold();
+    loadNextBrainstormExample();
     els.brainstormExampleButton.hidden = true; els.brainstormExamplePanel.hidden = false; screens[STATES.BRAINSTORM].classList.add("example-is-open");
     if (options.focus !== false) els.brainstormExampleClose.focus({ preventScroll: true });
-    if (options.autoFold) game.exampleFoldTimer = window.setTimeout(() => closeBrainstormExample(false), EXAMPLE_AUTO_FOLD_MS);
   }
   function resetChallengeUi() { game.answering = false; game.selectedWord = null; els.ideaBox.value = ""; els.characterCount.textContent = "0 / 500"; els.finishIdeaButton.hidden = false; els.finishIdeaButton.disabled = true; els.timeUpPanel.hidden = true; els.doubleWowResult.hidden = true; els.brainstormExampleButton.hidden = true; closeBrainstormExample(); }
   function resetLevel() {
@@ -748,11 +763,9 @@
   function prepareChallenge(seconds) { game.remainingSeconds = seconds; game.lastTickSecond = Math.ceil(seconds); resetChallengeUi(); els.clock.textContent = formatClock(seconds); els.ideaBox.placeholder = MESSAGES.lockedBox; els.ideaBox.disabled = true; }
   function openBrainstorm(stormId) {
     game.challengeType = STATES.BRAINSTORM; game.currentStormId = stormId; game.stormHits += 1; prepareChallenge(LEVELS[game.level].clockSeconds);
-    loadNextBrainstormExample();
-    els.brainstormEyebrow.textContent = `Level ${game.level} of 3`; els.brainstormTitle.textContent = MESSAGES.brainstormTitle; els.brainstormInstructions.textContent = MESSAGES.instructions[game.level]; els.brainstormExampleButton.hidden = game.level === 1; els.problemBlock.hidden = false; els.wordCards.hidden = false; els.problemText.textContent = pickDifferentProblem(); showState(STATES.BRAINSTORM);
+    els.brainstormEyebrow.textContent = `Level ${game.level} of 3`; els.brainstormTitle.textContent = MESSAGES.brainstormTitle; els.brainstormInstructions.textContent = MESSAGES.instructions[game.level]; els.brainstormExampleButton.hidden = false; els.problemBlock.hidden = false; els.wordCards.hidden = false; els.problemText.textContent = pickDifferentProblem(); showState(STATES.BRAINSTORM);
     renderWordCards(drawWords(LEVELS[game.level].wordCount), game.level === 3); playSound("stormHit");
-    if (game.level === 1) requestAnimationFrame(() => openBrainstormExample({ autoFold: true, focus: false }));
-    else if (game.level === 3) requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
+    if (game.level === 3) requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
   }
   function openLuckyPass() {
     game.challengeType = STATES.LUCKY; game.currentStormId = null; prepareChallenge(LUCKY_SECONDS); els.brainstormEyebrow.textContent = `Lucky pass · Level ${game.level} of 3`; els.brainstormTitle.textContent = "WOW!"; els.brainstormInstructions.textContent = `${MESSAGES.luckyIntro} ${MESSAGES.lucky[game.level]}`; els.brainstormExampleButton.hidden = true; els.problemText.textContent = ""; els.wordCards.replaceChildren(); els.problemBlock.hidden = true; els.wordCards.hidden = true; els.ideaBox.disabled = false; els.ideaBox.placeholder = "Type your answer here..."; showState(STATES.LUCKY); playSound("lucky"); requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
@@ -760,7 +773,7 @@
   function renderRescueQuote(level, textElement, attributionElement) {
     const quote = CREATIVE_QUOTES[level - 1];
     textElement.textContent = `“${quote.text}”`;
-    attributionElement.textContent = quote.author === "Alex Osborn" ? `${quote.author}, ${quote.source}` : quote.author;
+    attributionElement.textContent = quote.author;
   }
   function openDoubleWow() {
     game.challengeType = DOUBLE_WOW; game.currentStormId = null; prepareChallenge(LUCKY_SECONDS);
