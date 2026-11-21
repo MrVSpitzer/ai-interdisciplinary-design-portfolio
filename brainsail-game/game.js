@@ -14,7 +14,7 @@
     lockedBox: "Pick a word and let your brainsailing begin with a new idea!",
     done: "Done! Is your answer clear for others to understand, and is it original?",
     timeUp: "Time’s up! Is your answer clear for others to understand, and is it original?",
-    yes: "Yes, it’s clear", no: "No, not yet", unsure: "Not sure",
+    yes: "Yes, it's clear and original.", no: "No, not yet", unsure: "Not sure",
     stormCalmed: "Storm calmed! Your new idea cleared the sky. Keep sailing to save your princess.",
     boatSunk: "Oh no! The brainstorm made your boat sink! No worries, your next idea is waiting... same level, with a new problem and new words. A hero never gives up!",
     rescued: (level) => `Princess rescued! Level ${level} complete. Congratulations Hero! Your lateral thinking worked. But oh no! The brainstorms got her again and now she’s stuck on another island! Get ready! The next level has more brainstorms and less time...`,
@@ -36,10 +36,10 @@
   const DOUBLE_WOW = "Double Wow";
   const SHOW_OSBORN_SKETCH = true;
 
-  const DE_BONO_QUOTES = Object.freeze([
-    Object.freeze({ text: "Humour is by far the most significant activity of the human brain.", source: "The Mechanism of Mind" }),
-    Object.freeze({ text: "Many highly intelligent people are poor thinkers. Many people of average intelligence are skilled thinkers. The power of the car is separate from the way the car is driven.", source: "Future Positive" }),
-    Object.freeze({ text: "There is no doubt that creativity is the most important human resource of all. Without creativity, there would be no progress, and we would be forever repeating the same patterns.", source: "Sur/petition" })
+  const CREATIVE_QUOTES = Object.freeze([
+    Object.freeze({ text: "I believe that all of us are endowed with a divine spark and that that spark is our creative imagination. By implementing it with willpower, we can acquire a habit of creative effort, and to my mind, creative effort is the key to a good life.", author: "Alex Osborn", source: "This I Believe" }),
+    Object.freeze({ text: "Many highly intelligent people are poor thinkers. Many people of average intelligence are skilled thinkers. The power of the car is separate from the way the car is driven.", author: "Edward de Bono", source: "Future Positive" }),
+    Object.freeze({ text: "There is no doubt that creativity is the most important human resource of all. Without creativity, there would be no progress, and we would be forever repeating the same patterns.", author: "Edward de Bono", source: "Sur/petition" })
   ]);
 
   const INTRO_WINDOWS = Object.freeze([
@@ -64,7 +64,7 @@
     }),
     Object.freeze({
       kicker: "", title: "One way to break out of the hallucination that there is only one *right answer is lateral thinking.",
-      body: Object.freeze([{ type: "p", text: "According to the Oxford English Dictionary, lateral thinking is \"a way of thinking which seeks the solution to intractable problems through unconventional or seemingly illogical methods.\"" }]),
+      body: Object.freeze([{ type: "p", text: "The concept of lateral thinking was originated by Dr. Edward de Bono, who was a leading authority on the teaching of thinking as a skill. According to the Oxford English Dictionary, lateral thinking is \"a way of thinking which seeks the solution to intractable problems through unconventional or seemingly illogical methods.\"" }]),
       footnote: "*This might be the case for a certain context like mathematical problems. However, life is not as simple, and the \"right answer\" or solution depends on your point of view, values, resources, etc.", button: "Next."
     }),
     Object.freeze({
@@ -244,11 +244,12 @@
       };
     } catch (_) { return fallback; }
   }
+  const urlParams = new URLSearchParams(window.location.search);
   const preferences = readPreferences();
   function savePreferences() {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch (_) {}
   }
-  if (new URLSearchParams(window.location.search).get("fresh") === "1") {
+  if (urlParams.get("fresh") === "1") {
     preferences.tutorialSeen = false; savePreferences();
     document.body.dataset.freshStart = "true";
   }
@@ -757,8 +758,9 @@
     game.challengeType = STATES.LUCKY; game.currentStormId = null; prepareChallenge(LUCKY_SECONDS); els.brainstormEyebrow.textContent = `Lucky pass · Level ${game.level} of 3`; els.brainstormTitle.textContent = "WOW!"; els.brainstormInstructions.textContent = `${MESSAGES.luckyIntro} ${MESSAGES.lucky[game.level]}`; els.brainstormExampleButton.hidden = true; els.problemText.textContent = ""; els.wordCards.replaceChildren(); els.problemBlock.hidden = true; els.wordCards.hidden = true; els.ideaBox.disabled = false; els.ideaBox.placeholder = "Type your answer here..."; showState(STATES.LUCKY); playSound("lucky"); requestAnimationFrame(() => els.ideaBox.focus({ preventScroll: true }));
   }
   function renderRescueQuote(level, textElement, attributionElement) {
-    const quote = DE_BONO_QUOTES[level - 1];
-    textElement.textContent = quote.text; attributionElement.textContent = "Edward de Bono";
+    const quote = CREATIVE_QUOTES[level - 1];
+    textElement.textContent = `“${quote.text}”`;
+    attributionElement.textContent = quote.author === "Alex Osborn" ? `${quote.author}, ${quote.source}` : quote.author;
   }
   function openDoubleWow() {
     game.challengeType = DOUBLE_WOW; game.currentStormId = null; prepareChallenge(LUCKY_SECONDS);
@@ -950,6 +952,7 @@
     requestAnimationFrame(updateFrame);
   }
 
+  byId("tester-shortcuts").hidden = urlParams.get("tester") !== "1";
   els.yesButton.textContent = MESSAGES.yes; els.noButton.textContent = MESSAGES.no; els.unsureButton.textContent = MESSAGES.unsure;
   document.addEventListener("pointerdown", unlockSound, { once: true });
   document.addEventListener("keydown", unlockSound, { once: true });
