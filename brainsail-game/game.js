@@ -158,6 +158,7 @@
   };
   const EXAMPLE_AUTO_FOLD_MS = 8000;
   const game = { state: STATES.READY, level: 1, boat: { ...MAP.start }, storms: [], stormsStarted: false, calmed: 0, stormHits: 0, currentStormId: null, pendingMoves: [], graceUntil: 0, remainingSeconds: 60, answering: false, lastFrameTime: 0, selectedWord: null, previousProblem: null, previousWordsKey: null, exampleIndex: 0, exampleFoldTimer: 0, pauseSource: null, challengeType: null, visualTime: 0, nextLightningAt: 2.4, nextFishAt: 1.8, fish: null, fishColorQueue: [], lastTickSecond: null };
+  const frameRate = { startedAt: 0, frames: 0 };
 
   /*
    * SOUND VOLUME TUNING
@@ -594,12 +595,25 @@
   function stormPoint(path, phase) {
     return { x: path.cx + Math.cos(phase) * path.rx, y: path.cy + Math.sin(phase) * path.ry };
   }
+  function stormRainMarkup(tuning, stormIndex) {
+    const count = 8;
+    return Array.from({ length: count }, (_, dropIndex) => {
+      const spread = ((dropIndex * 37 + stormIndex * 19) % 101) / 100;
+      const x = -tuning.visualWidth * .34 + spread * tuning.visualWidth * .68;
+      const y = tuning.visualHeight * (.08 + (dropIndex % 3) * .018);
+      const landY = tuning.visualHeight * (.38 + (dropIndex % 2) * .025);
+      const duration = 1.35 + (dropIndex % 4) * .18;
+      const delay = -((dropIndex * .31 + stormIndex * .47) % duration);
+      return `<g class="rain-cycle" style="--rain-duration:${duration.toFixed(2)}s;--rain-delay:${delay.toFixed(2)}s;--rain-fall:${(landY - y).toFixed(1)}px"><path class="rain-drop" d="M${x.toFixed(1)} ${y.toFixed(1)} l-2.4 10.5"></path><ellipse class="rain-ripple" cx="${(x - 2.4).toFixed(1)}" cy="${landY.toFixed(1)}" rx="7" ry="2.5"></ellipse></g>`;
+    }).join("");
+  }
   function createStorms() {
     els.stormLayer.replaceChildren(); const tuning = LEVELS[game.level].storms;
     game.storms = tuning.paths.map((path, index) => {
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g"); group.classList.add("storm"); group.dataset.stormId = String(index);
+      group.style.setProperty("--storm-delay", `${(-index * .37).toFixed(2)}s`); group.dataset.rainDrops = "8";
       const x = -tuning.visualWidth / 2, y = -tuning.visualHeight / 2;
-      group.innerHTML = `<ellipse class="storm-shadow" cx="0" cy="${Math.round(tuning.visualHeight * .32)}" rx="${Math.round(tuning.visualWidth * .32)}" ry="10"></ellipse><g class="storm-art"><use class="cloud-art" href="#bs-cloud" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use><use class="lightning-bolt" href="#bs-bolt" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use></g>`;
+      group.innerHTML = `<ellipse class="storm-shadow" cx="0" cy="${Math.round(tuning.visualHeight * .40)}" rx="${Math.round(tuning.visualWidth * .32)}" ry="10"></ellipse><g class="storm-rain" aria-hidden="true">${stormRainMarkup(tuning, index)}</g><g class="storm-art"><g class="cloud-shake"><g class="cloud-puff"><use class="cloud-art" href="#bs-cloud" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use></g></g><use class="lightning-bolt" href="#bs-bolt" x="${x}" y="${y}" width="${tuning.visualWidth}" height="${tuning.visualHeight}"></use></g>`;
       els.stormLayer.appendChild(group); return { id: index, path, phase: path.startAngle, x: 0, y: 0, active: true, element: group };
     }); positionStorms();
   }
@@ -899,6 +913,9 @@
   }
 
   function updateFrame(now) {
+    if (!frameRate.startedAt) frameRate.startedAt = now;
+    frameRate.frames += 1;
+    if (now - frameRate.startedAt >= 2000) { document.body.dataset.frameRate = (frameRate.frames / ((now - frameRate.startedAt) / 1000)).toFixed(1); frameRate.startedAt = now; frameRate.frames = 0; }
     if (!game.lastFrameTime) game.lastFrameTime = now; const elapsed = Math.min((now - game.lastFrameTime) / 1000, 0.1); game.lastFrameTime = now;
     if (game.state === STATES.SAILING && !tutorial.open) {
       game.visualTime += elapsed; game.storms.forEach((s) => { if (s.active && game.stormsStarted) s.phase += s.path.speed * elapsed; }); positionStorms(); applyPendingMoves(); if (game.stormsStarted) updateLightning(); updateFish(); updateRainDistance(); checkSailingEvents(now);

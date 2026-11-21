@@ -276,8 +276,32 @@ p { margin: 0; }
 .map-point text { fill: var(--ink); font: 32px "Gochi Hand", cursive; }
 .storm { transition: opacity .32s ease, transform .2s ease; }
 .storm-shadow, .boat-shadow { fill: rgba(27, 27, 27, .17); }
-.storm-art { transform-box: fill-box; transform-origin: center; animation: cloud-life 2.8s ease-in-out infinite; }
-.storm:nth-child(even) .storm-art { animation-delay: -1.3s; }
+.storm-art, .cloud-shake, .cloud-puff { transform-box: fill-box; transform-origin: center; }
+.cloud-shake { will-change: transform; animation: angry-cloud-shake 1.12s ease-in-out infinite; animation-delay: var(--storm-delay); }
+.cloud-puff { will-change: transform; animation: cloud-puff 4.4s ease-in-out infinite; animation-delay: calc(var(--storm-delay) * 1.7); }
+.cloud-brows { transform-box: fill-box; transform-origin: center; animation: angry-brows 1.12s ease-in-out infinite; }
+.storm-rain { pointer-events: none; }
+.rain-drop {
+  fill: none;
+  stroke: #d9f3fa;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: rain-fall var(--rain-duration) linear infinite;
+  animation-delay: var(--rain-delay);
+}
+.rain-ripple {
+  fill: none;
+  stroke: #d9f3fa;
+  stroke-width: 1.8;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: rain-ripple var(--rain-duration) ease-out infinite;
+  animation-delay: var(--rain-delay);
+}
 .lightning-bolt { opacity: 0; }
 .storm.is-striking .lightning-bolt { animation: lightning-flash .36s steps(2, end) both; }
 .storm.is-striking .cloud-art { animation: cloud-bright .36s steps(2, end) both; }
@@ -285,6 +309,9 @@ p { margin: 0; }
 #boat { will-change: transform; }
 .boat-art { transform-box: fill-box; transform-origin: center bottom; animation: boat-life 2.25s ease-in-out infinite; }
 .princess-art { transform-box: fill-box; transform-origin: center bottom; animation: princess-wobble 3.1s ease-in-out infinite; }
+.princess-sparkle { transform-box: fill-box; transform-origin: center; animation: princess-twinkle 2.4s ease-in-out infinite; }
+.princess-sparkle-two { animation-delay: -.8s; }
+.princess-sparkle-three { animation-delay: -1.6s; }
 .help-bubble { transform-box: fill-box; transform-origin: center; animation: bubble-shake 1.8s ease-in-out infinite; }
 .help-bubble text { fill: var(--ink); font: 16px "Gochi Hand", cursive; }
 .crab { pointer-events: none; }
@@ -560,8 +587,14 @@ label[for="idea-box"] { display: block; margin-bottom: .35rem; font-weight: 800;
 
 body.motion-stopped .water-layer,
 body.motion-stopped .storm-art,
+body.motion-stopped .cloud-shake,
+body.motion-stopped .cloud-puff,
+body.motion-stopped .cloud-brows,
+body.motion-stopped .rain-drop,
+body.motion-stopped .rain-ripple,
 body.motion-stopped .boat-art,
 body.motion-stopped .princess-art,
+body.motion-stopped .princess-sparkle,
 body.motion-stopped .help-bubble,
 body.motion-stopped .crab-claw,
 body.motion-stopped .lightning-bolt,
@@ -592,9 +625,28 @@ body.motion-stopped .fish-splash {
   50% { transform: translate(52px, -6px); }
   100% { transform: translate(104px, 2px); }
 }
-@keyframes cloud-life {
-  0%, 100% { transform: translateY(-2px) rotate(-.35deg); }
-  50% { transform: translateY(4px) rotate(.35deg); }
+@keyframes angry-cloud-shake {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes cloud-puff {
+  0%, 100% { transform: scale(.975); }
+  50% { transform: scale(1.035); }
+}
+@keyframes angry-brows {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+@keyframes rain-fall {
+  0% { opacity: 0; transform: translateY(0); }
+  12% { opacity: .88; }
+  76% { opacity: .72; }
+  86%, 100% { opacity: 0; transform: translateY(var(--rain-fall)); }
+}
+@keyframes rain-ripple {
+  0%, 72% { opacity: 0; transform: scale(.35); }
+  80% { opacity: .72; }
+  100% { opacity: 0; transform: scale(1.55); }
 }
 @keyframes boat-life {
   0%, 100% { transform: rotate(-1.2deg) skewX(-.2deg); }
@@ -603,6 +655,11 @@ body.motion-stopped .fish-splash {
 @keyframes princess-wobble {
   0%, 100% { transform: rotate(-.4deg); }
   50% { transform: rotate(.45deg); }
+}
+@keyframes princess-twinkle {
+  0%, 62%, 100% { opacity: .2; transform: scale(.65) rotate(0); }
+  76% { opacity: 1; transform: scale(1.18) rotate(12deg); }
+  88% { opacity: .55; transform: scale(.88) rotate(-5deg); }
 }
 @keyframes bubble-shake {
   0%, 88%, 100% { transform: translate(0, 0) rotate(0); }
@@ -697,10 +754,13 @@ body.motion-stopped .fish-splash {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-  .water-layer-far { animation: drift-far 40s linear infinite !important; }
-  .water-layer-near { animation: drift-near 28s linear infinite !important; }
-  .storm-art, .boat-art, .princess-art, .help-bubble, .crab-claw { animation: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+  .storm-art, .cloud-shake, .cloud-puff, .cloud-brows, .rain-drop, .rain-ripple, .boat-art, .princess-art, .princess-sparkle, .help-bubble, .crab-claw, .lightning-bolt { animation: none !important; }
+  .rain-cycle:nth-child(n+5) { display: none; }
+  .rain-drop { opacity: .72; transform: translateY(16px); }
+  .rain-ripple { opacity: .38; transform: scale(.8); }
+  .princess-sparkle { opacity: .82; transform: none; }
+  .lightning-bolt { opacity: 0 !important; }
   #tutorial-ghost-boat, .tutorial-control { transition: none !important; }
   .read-word { transform: none !important; }
   .intro-button.is-lit { animation: none !important; }
