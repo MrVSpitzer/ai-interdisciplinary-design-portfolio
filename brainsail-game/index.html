@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=celebration-ending-2">
+  <link rel="stylesheet" href="style.css?v=week3-final-process">
 </head>
 <body>
   <!-- Artwork copied from Part 6 of brainsail-proposal/index.html. -->
@@ -136,7 +136,7 @@
           <path d="M-12 2 Q0 -11 12 2 L11 9 Q0 15 -11 9 Z" fill="#1B1B1B" stroke-width="1.5"/>
           <path d="M-9 5 l-5 1 l-3 3 M-9 8 l-5 3 l-3 2 M-6 10 l-4 3 l-2 2 M9 5 l5 1 l3 3 M9 8 l5 3 l3 2 M6 10 l4 3 l2 2" fill="none" stroke-width="2.4"/>
           <path d="M-9 3 C-16 -1 -18 -8 -16 -14 M9 3 C16 -1 18 -8 16 -14" fill="none" stroke-width="2.4"/>
-          <path d="M-16 -14 q-7 -7 -6 -12 q7 -1 9 6 q3 -6 9 -3 q0 7 -8 11 Z M16 -14 q7 -7 6 -12 q-7 -1 -9 6 q-3 -6 -9 -3 q0 7 8 11 Z" fill="#1B1B1B" stroke-width="1.5"/>
+          <path d="M-16 -14 q-7 -7 -6 -12 q7 -1 9 6 q3 -6 9 -3 q0 7 -8 11 Z M16 -14 q7 -7 6 -12 q-7 -1 -9 6 q-3 -6 -9 -3 q0 7 8 11 Z" fill="#E95B4E" stroke-width="1.5"/>
           <circle cx="-4" cy="0" r="2.6" fill="#FBF8F1" stroke-width=".8"/>
           <circle cx="4" cy="0" r="2.6" fill="#FBF8F1" stroke-width=".8"/>
           <path d="M-5 6 Q0 12 5 6" fill="none" stroke="#F7D154" stroke-width="2.2"/>
@@ -183,7 +183,10 @@
         <button id="hear-menu-theme" class="text-button" type="button">Hear menu theme</button>
         <button id="hear-sailing-theme" class="text-button" type="button">Hear sailing theme</button>
       </div>
-      <a class="back-link" href="../">Back to portfolio</a>
+      <nav class="start-links" aria-label="Page links">
+        <a class="back-link" href="../">Back to portfolio</a>
+        <a class="back-link" href="#process-note-title">Process note</a>
+      </nav>
     </section>
 
     <section id="sailing-screen" class="screen" aria-labelledby="level-label" hidden>
@@ -364,8 +367,6 @@
             <g class="celebration-boat-art">
               <use href="#bs-boat" x="-60" y="-54" width="120" height="107"/>
               <use class="celebration-princess" href="#bs-princess" x="-31" y="-61" width="43" height="66"/>
-              <path class="waving-arm waving-arm-princess" d="M-10 -35 Q-20 -48 -14 -57"/>
-              <path class="waving-arm waving-arm-hero" d="M27 -19 Q39 -31 43 -42"/>
             </g>
           </g>
         </svg>
@@ -433,9 +434,66 @@
         </article>
       </div>
     </section>
+
+    <section class="process-note" aria-labelledby="process-note-title">
+      <h2 id="process-note-title">Process note</h2>
+      <div class="process-table-wrap">
+        <table>
+          <caption>Feedback and observations I focused on</caption>
+          <thead>
+            <tr>
+              <th scope="col">What I heard or saw</th>
+              <th scope="col">What I changed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="What I heard or saw">Classmate: could not hear the sound.</td>
+              <td data-label="What I changed">Louder sound, a volume slider, and a mute button. During a Brainstorm only the timer plays so the clock is clear.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Classmate: the clouds touched the island, so players could not settle in.</td>
+              <td data-label="What I changed">The boat now starts safely on island A, storms wait until the first move, and a short &quot;How to sail&quot; practice teaches the keys.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Tester: would not read anything and was confused. Classmates: people are in a rush.</td>
+              <td data-label="What I changed">The opening reads along word by word with a marimba note, in short windows with a Skip intro. Players meet the Osborn and de Bono story and the hallucination before they sail.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Tester: wanted examples of how to do it.</td>
+              <td data-label="What I changed">Every Brainstorm has a &quot;See an example&quot; button with ten examples, a new one each time.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Tester and classmate: holding an arrow key sent the boat flying.</td>
+              <td data-label="What I changed">The boat moves one step per press.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Tester: tried to dodge the clouds to break the game. Classmates and my own playtesting: parking in the middle made it too easy.</td>
+              <td data-label="What I changed">In Levels 2 and 3 the clouds move faster and change their loops after a few turns, with a lightning warning first, so the center is no longer safe.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Instructor: suggested 1001nights.ai for inspiration; its background music inspired me.</td>
+              <td data-label="What I changed">A fanfare, a read-along with marimba notes, and an epic theme in the opening.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">My own playtesting.</td>
+              <td data-label="What I changed">The answer check asks whether an idea is both clear and original. Each rescue shows a quote from Osborn or de Bono. Level 2 has a bonus challenge for reaching the princess without a Brainstorm. Storms rain and look angry, and the princess is redrawn. Finishing the game opens a celebration scene with a song.</td>
+            </tr>
+            <tr>
+              <td data-label="What I heard or saw">Tester: enjoyed it.</td>
+              <td data-label="What I changed">I kept the core loop unchanged.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="process-reflections">
+        <p><strong>The changes I made and how they improve the experience.</strong> Players now know what to do before the clock starts, can hear and control the sound, and get a game that stays interesting past Level 1. The opening makes the idea clear: the hallucination is believing there is only one right answer, and lateral thinking is one way out. I tested with four people besides myself, without explaining the game, and I also received other suggestions that I chose not to adopt because they did not fit the game's purpose.</p>
+        <p><strong>AI tools and my decisions.</strong> I used Codex to build the game from my written briefs, event tables, and prompts, and Claude to plan the work, compare options, write the build prompts, and help word this note. The creative decisions were mine: the Hallucination concept, the levels and clocks, the problems and words, the story, the Sharpie style, and the choice of Osborn and de Bono. I drew the Osborn sketch by hand, and all sounds are generated in the browser. I also considered having an AI check each player's answer and decided against it for now: a public page cannot keep an API key private, and the game is meant to build the player's own judgment about whether an idea is clear and original.</p>
+      </div>
+    </section>
   </main>
 
   <script src="banks.js"></script>
-  <script src="game.js?v=celebration-ending-2"></script>
+  <script src="game.js?v=celebration-scene-fix"></script>
 </body>
 </html>
