@@ -1,6 +1,8 @@
 (() => {
   const map = document.querySelector(".voyage-map");
   const sailing = map.querySelector(".voyage-sailing");
+  const startButton = document.querySelector(".voyage-start");
+  const startHint = map.querySelector(".voyage-start-hint");
   const boat = map.querySelector(".voyage-boat");
   const hint = document.querySelector("#voyage-hint");
   const dock = document.querySelector(".voyage-dock");
@@ -30,6 +32,7 @@
   let frame = 0;
   let previousTime;
   let onScreen = false;
+  let hasSailed = false;
 
   function fits(x, y) {
     if (x < bounds.halfWidth || x > bounds.width - bounds.halfWidth
@@ -109,6 +112,12 @@
     return bounds && onScreen && !document.hidden && !motion.matches && document.activeElement === sailing;
   }
 
+  function syncAnimation() {
+    const animate = onScreen && !document.hidden && !motion.matches;
+    map.classList.toggle("is-visible", animate);
+    if (!animate) stop();
+  }
+
   function stop() {
     held.clear();
     cancelAnimationFrame(frame);
@@ -134,8 +143,14 @@
       const scale = distance / (Math.hypot(dx, dy) || 1);
       const nextX = position.x + dx * scale;
       const nextY = position.y + dy * scale;
+      const wasX = position.x;
+      const wasY = position.y;
       if (fits(nextX, position.y)) position.x = nextX;
       if (fits(position.x, nextY)) position.y = nextY;
+      if (!hasSailed && (position.x !== wasX || position.y !== wasY)) {
+        hasSailed = true;
+        startHint.hidden = true;
+      }
       draw();
     }
     frame = requestAnimationFrame(animate);
@@ -144,7 +159,10 @@
   function applyMotionPreference() {
     stop();
     showNearby();
+    map.classList.toggle("is-reduced", motion.matches);
     hint.hidden = motion.matches;
+    startButton.hidden = motion.matches;
+    startHint.hidden = motion.matches || hasSailed;
     if (motion.matches) {
       sailing.blur();
       sailing.removeAttribute("tabindex");
@@ -155,12 +173,20 @@
     } else {
       sailing.tabIndex = 0;
     }
+    syncAnimation();
   }
 
+  startButton.addEventListener("click", () => sailing.focus());
+  sailing.addEventListener("click", () => sailing.focus());
   sailing.addEventListener("focus", draw);
   sailing.addEventListener("blur", () => { stop(); showNearby(); });
   sailing.addEventListener("keydown", (event) => {
-    if (!canSail() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (document.activeElement !== sailing || motion.matches || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      startButton.focus({ preventScroll: true });
+      return;
+    }
     if (event.key === "Enter" && nearby) {
       event.preventDefault();
       nearby.link.click();
@@ -169,6 +195,7 @@
     const key = event.key.toLowerCase();
     if (!directions.has(key)) return;
     event.preventDefault();
+    if (!canSail()) return;
     held.add(key);
     if (!frame) frame = requestAnimationFrame(animate);
   });
@@ -177,10 +204,10 @@
     if (!held.size) stop();
   });
   window.addEventListener("blur", stop);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+  document.addEventListener("visibilitychange", syncAnimation);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
-    if (!onScreen) stop();
+    syncAnimation();
   }).observe(map);
   new ResizeObserver(layout).observe(map);
   motion.addEventListener("change", applyMotionPreference);

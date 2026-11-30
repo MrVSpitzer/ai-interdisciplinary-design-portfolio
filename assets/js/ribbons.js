@@ -4,7 +4,7 @@ const startOver = document.querySelector("#start-over");
 const context = canvas.getContext("2d");
 
 const PHRASES = ["Ho ho", "Ha ha", "Ho ho ha ha"];
-const COLORS = ["#36c6c6", "#ff624d", "#ffd91c"];
+const COLORS = ["#17385c", "#623158", "#50420d"];
 const FONT_FAMILY = '"Arial Rounded MT Bold", "Trebuchet MS", ui-rounded, sans-serif';
 const laughs = [];
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

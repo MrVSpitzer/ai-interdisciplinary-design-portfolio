@@ -41,38 +41,46 @@
             <p class="field-hint">Click to add a laugh.</p>
           </div>
           <button class="start-over" id="start-over" type="button">Start over</button>
+          <div class="laugh-research">
+            <p>Research suggests that laughter and a good mood can boost creative thinking.</p>
+            <p>Sources: Isen, Daubman, &amp; Nowicki (1987), Journal of Personality and Social Psychology; a 2008 meta-analysis of 25 years of mood and creativity research, Psychological Bulletin.</p>
+          </div>
         </section>
       </div>
 
-      <section class="final-banner paper-card" aria-labelledby="final-project-title">
-        <div>
-          <h2 id="final-project-title">Final Project: BrainSail</h2>
-          <p>A sailing game that turns brainstorms into practice in lateral thinking.</p>
-        </div>
-        <div class="project-actions">
-          <a class="home-button" href="brainsail-final/">Play BrainSail Final <span aria-hidden="true">↗</span></a>
-          <a class="project-text-link" href="final-project/">Read the process</a>
-        </div>
-      </section>
-
-      <a class="project-text-link voyage-skip" href="#projects">Skip the map</a>
       <section class="voyage" aria-labelledby="voyage-title">
-        <h2 id="voyage-title">Sail to a project</h2>
+        <div class="voyage-heading">
+          <h2 id="voyage-title">Sail to a project</h2>
+          <div class="voyage-actions">
+            <button class="home-button voyage-start" type="button" hidden>Start sailing</button>
+            <a class="project-text-link voyage-skip" href="#projects">Skip the map</a>
+          </div>
+        </div>
         <div class="voyage-map">
           <svg class="voyage-water" aria-hidden="true" focusable="false" width="100%" height="100%">
             <defs>
               <pattern id="voyage-waves" width="104" height="56" patternUnits="userSpaceOnUse">
                 <g fill="none" stroke="#fbf8f1" stroke-width="2.5" stroke-linecap="round">
                   <path d="M6 20q8-9 16 0t16 0t16 0 M58 44q8-9 16 0t16 0" opacity=".58"/>
-                  <path d="M72 12q5-5 10 0t10 0 M18 47q5-5 10 0t10 0" opacity=".38"/>
                 </g>
               </pattern>
-              <symbol id="voyage-cloud" viewBox="0 0 160 108">
-                <path d="M27 66C11 62 13 38 35 38C37 18 67 12 79 30C93 12 127 18 127 42C147 42 153 68 131 70C123 80 105 80 97 72C85 82 63 82 55 72C45 74 31 74 27 66Z" fill="#b8423a"/>
-                <path d="M22 62C6 58 8 34 30 34C32 14 62 8 74 26C88 8 122 14 122 38C142 38 148 64 126 66C118 76 100 76 92 68C80 78 58 78 50 68C40 70 26 70 22 62Z" fill="#e95b4e" stroke="#1b1b1b" stroke-width="3.2"/>
-                <path d="m42 40 20 7m36 0 20-7M65 67q15-15 30 0" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="56" cy="54" r="3" fill="#1b1b1b"/><circle cx="104" cy="54" r="3" fill="#1b1b1b"/>
-                <path d="m40 83-4 12m32-11-4 12m43-12-4 12" fill="none" stroke="#d9f3fa" stroke-width="3" stroke-linecap="round"/>
+              <pattern id="voyage-waves-far" width="126" height="68" patternUnits="userSpaceOnUse">
+                <path d="M72 12q5-5 10 0t10 0 M18 47q5-5 10 0t10 0 M92 47q5-5 10 0t10 0" fill="none" stroke="#fbf8f1" stroke-width="2.3" stroke-linecap="round" opacity=".37"/>
+              </pattern>
+              <symbol id="voyage-cloud" viewBox="0 0 160 82">
+                <path d="M27 66C11 62 13 38 35 38C37 18 67 12 79 30C93 12 127 18 127 42C147 42 153 68 131 70C123 80 105 80 97 72C85 82 63 82 55 72C45 74 31 74 27 66Z" fill="#1b1b1b" opacity=".2"/>
+                <path d="M22 62C6 58 8 34 30 34C32 14 62 8 74 26C88 8 122 14 122 38C142 38 148 64 126 66C118 76 100 76 92 68C80 78 58 78 50 68C40 70 26 70 22 62Z" fill="#fbf8f1" stroke="#1b1b1b" stroke-width="3.2"/>
+                <path d="M48 48q7-6 14 0m36 0q7-6 14 0M64 56q16 15 32 0" fill="none" stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round"/>
+              </symbol>
+              <symbol id="voyage-fish" viewBox="0 0 62 30">
+                <g stroke="#1b1b1b" stroke-width="2" stroke-linejoin="round">
+                  <ellipse cx="34" cy="15" rx="18" ry="10" fill="currentColor"/>
+                  <path d="M18 15 4 4l2 22Z" fill="currentColor"/>
+                  <circle cx="40" cy="16" r="3.2" fill="#f7d154"/>
+                  <circle cx="45" cy="12" r="4" fill="#fbf8f1"/>
+                  <circle cx="46" cy="12" r="1.5" fill="#1b1b1b" stroke="none"/>
+                  <path d="M43 18q4 5 8 0" fill="none" stroke-linecap="round"/>
+                </g>
               </symbol>
               <symbol id="voyage-shore" viewBox="0 0 160 100">
                 <path d="M5 70C8 50 40 43 74 45C113 43 150 50 155 70C162 90 127 98 84 97C39 98 2 93 5 70Z" fill="#e7c77c" stroke="#1b1b1b" stroke-width="3.5"/>
@@ -81,13 +89,19 @@
               </symbol>
             </defs>
             <rect width="100%" height="100%" fill="#4fa3c7"/>
-            <rect width="100%" height="100%" fill="url(#voyage-waves)"/>
-            <svg x="8%" y="5%" width="14%" height="20%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
-            <svg x="76%" y="4%" width="14%" height="20%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
-            <svg class="voyage-cloud-extra" x="86%" y="74%" width="12%" height="19%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
+            <rect class="voyage-motion voyage-wave-far" x="-6%" y="-8%" width="112%" height="116%" fill="url(#voyage-waves-far)"/>
+            <rect class="voyage-motion voyage-wave-near" x="-6%" y="-8%" width="112%" height="116%" fill="url(#voyage-waves)"/>
+            <g class="voyage-motion voyage-drift voyage-cloud-one"><svg x="12%" y="4%" width="13%" height="16%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-cloud-two"><svg x="74%" y="8%" width="14%" height="17%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-cloud-three"><svg x="42%" y="3%" width="9%" height="12%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish-one"><svg x="13%" y="56%" width="62" height="30" viewBox="0 0 62 30" color="#f39a4a"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish-two"><svg x="65%" y="60%" width="52" height="25" viewBox="0 0 62 30" color="#b88bd2"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish-three"><svg x="42%" y="86%" width="48" height="24" viewBox="0 0 62 30" color="#f7d154"><use href="#voyage-fish" width="62" height="30"/></svg></g>
           </svg>
-          <div class="voyage-sailing" role="group" aria-label="Steer the boat" aria-describedby="voyage-hint"></div>
+          <div class="voyage-sailing" role="group" aria-label="Steer the boat" aria-describedby="voyage-hint voyage-keys"></div>
+          <p class="voyage-start-hint voyage-motion" aria-hidden="true" hidden>Click the sea to start sailing</p>
           <svg class="voyage-boat" viewBox="0 0 90 80" aria-hidden="true" focusable="false">
+            <g class="voyage-motion voyage-boat-art">
             <ellipse cx="45" cy="72" rx="39" ry="6" fill="#1b1b1b" opacity=".2"/>
             <g stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M42 10v38H12Z" fill="#3c9d57"/>
@@ -97,11 +111,12 @@
               <path d="m24 58 7 7m2-7 7 7M27 34l10 6" fill="none" stroke-width="2"/>
             </g>
             <path d="M4 76q9-6 18 0t18 0t18 0t18 0" fill="none" stroke="#d9f3fa" stroke-width="3" stroke-linecap="round"/>
+            </g>
           </svg>
           <a class="voyage-island voyage-final" href="final-project/">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
               <use href="#voyage-shore"/>
-              <path d="M39 25 17 19l2 17 20-6m51-6 42-12 2 25-44-7" fill="#f7d154" opacity=".7"/>
+              <path class="voyage-motion voyage-beam" d="M54 24 17 16v22l37-9m34-5 44-12 2 25-46-8" fill="#f7d154" opacity=".7"/>
               <g stroke="#1b1b1b" stroke-width="2.8" stroke-linejoin="round">
                 <path d="m50 76 8-43h29l9 43Z" fill="#fbf8f1"/>
                 <path d="m55 47 35 7 3 12-41-9Z" fill="#e95b4e"/>
@@ -115,22 +130,23 @@
           <a class="voyage-island voyage-album" href="album.html">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
               <use href="#voyage-shore"/>
-              <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
+              <g class="voyage-motion voyage-rocket" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
                 <path d="M60 55c3-22 19-39 46-43-1 24-15 46-36 52Z" fill="#fbf8f1"/>
                 <path d="M88 17q7-4 18-5l-3 14Z M66 44l-14 2-6 16 15-4m11 5-1 11 13-9 1-11" fill="#e95b4e"/>
                 <circle cx="86" cy="34" r="6" fill="#4fa3c7"/>
-                <path d="M58 61q-15 1-19 17 15-2 23-13Z" fill="#f7d154"/>
+                <path class="voyage-motion voyage-flame" d="M58 59q-17 1-23 24 20-3 28-17Z" fill="#f7d154"/>
               </g>
             </svg>
             <span>A Look Back at Earth</span>
           </a>
           <a class="voyage-island voyage-studio" href="studio.html">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
-              <use href="#voyage-shore"/>
+              <path d="M5 54Q79 106 155 54Q146 94 82 98Q27 99 5 54Z" fill="#e7c77c" stroke="#1b1b1b" stroke-width="3.5"/>
+              <path d="M19 65Q80 99 141 65Q123 88 82 90Q44 90 19 65Z" fill="#9a6338" stroke="#1b1b1b" stroke-width="2.5"/>
               <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
-                <path d="M46 70V35l34-17 36 17v35Z" fill="#e7c77c"/>
-                <path d="m39 37 41-24 43 24Z" fill="#3c9d57"/>
-                <path d="M54 44h53v25H54Zm26 0v25m-13-25v25m27-25v25" fill="#d9f3fa"/>
+                <path d="M46 81V46l34-17 36 17v35Z" fill="#e7c77c"/>
+                <path d="m39 48 41-24 43 24Z" fill="#3c9d57"/>
+                <path d="M54 55h53v25H54Zm26 0v25m-13-25v25m27-25v25" fill="#d9f3fa"/>
               </g>
             </svg>
             <span>Laughter Yoga Studio 2036</span>
@@ -138,10 +154,11 @@
           <a class="voyage-island voyage-proposal" href="brainsail-proposal/">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
               <use href="#voyage-shore"/>
-              <g transform="rotate(-9 80 47)" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M53 23h55v51H53Z" fill="#fbf8f1"/>
-                <path d="M61 61q13-24 38-24m-37-5 7 7m0-7-7 7m26 20 9 6m0-7-10 7" fill="none"/>
-                <path d="m85 61 28-39 7 5-28 39-10 4Z" fill="#f7d154"/>
+              <g stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m38 24 38 6 36-7v46l-36 7-38-6Z" fill="#fbf8f1"/>
+                <path d="M76 30v46m12-38 14-3m-14 13 12-3m-12 13 9-2" fill="none" stroke-width="2"/>
+                <path d="M61 37v19H47Zm-14 22h21l-5 7H51Z" fill="#3c9d57" stroke-width="2"/>
+                <path d="m94 66 26-37 7 5-26 37-10 4Z" fill="#f7d154"/>
               </g>
             </svg>
             <span>BrainSail: game proposal</span>
@@ -159,7 +176,19 @@
           </a>
         </div>
         <p id="voyage-hint" class="voyage-hint" hidden>Use the arrow keys to sail. Press Enter at an island to visit.</p>
+        <span id="voyage-keys" class="voyage-sr-only">WASD also steers. Press Escape to stop sailing.</span>
         <p class="voyage-dock" role="status" hidden></p>
+      </section>
+
+      <section class="final-banner paper-card" aria-labelledby="final-project-title">
+        <div>
+          <h2 id="final-project-title">Final Project: BrainSail</h2>
+          <p>A sailing game that turns brainstorms into practice in lateral thinking.</p>
+        </div>
+        <div class="project-actions">
+          <a class="home-button" href="brainsail-final/">Play BrainSail Final <span aria-hidden="true">↗</span></a>
+          <a class="project-text-link" href="final-project/">Read the process</a>
+        </div>
       </section>
 
       <section class="projects" id="projects" aria-labelledby="projects-title" tabindex="-1">
