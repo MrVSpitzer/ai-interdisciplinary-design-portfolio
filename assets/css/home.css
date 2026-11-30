@@ -247,6 +247,125 @@ h2 { font-size: clamp(2.15rem, 4vw, 3.25rem); }
 
 .about { padding: clamp(20px, 4.25vw, 38px); }
 
+.nav-links a[aria-current="page"] {
+  background: linear-gradient(transparent 24%, var(--sun) 24% 81%, transparent 81%);
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem 1.2rem;
+}
+
+.project-text-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 800;
+  text-underline-offset: .24em;
+}
+
+.final-project-page { max-width: 980px; }
+
+.final-project-hero {
+  margin-top: 1rem;
+  padding: clamp(20px, 5vw, 52px);
+  background: var(--paper-dark);
+}
+
+.final-project-hero h1 { font-size: clamp(2.8rem, 7vw, 5.5rem); }
+.final-project-hero p { margin: .8rem 0 1.35rem; font-size: clamp(1rem, 2.2vw, 1.3rem); }
+
+.project-section { margin-top: clamp(42px, 7vw, 76px); }
+.project-section h2 { margin-bottom: 1.1rem; text-wrap: initial; }
+.project-section h3 { font-size: clamp(1.35rem, 3vw, 2rem); text-wrap: initial; }
+.concept-section p { max-width: 72ch; }
+.concept-section p + p { margin-top: .8rem; }
+
+.project-timeline {
+  margin: 0 0 0 .4rem;
+  padding: 0 0 0 clamp(1.2rem, 4vw, 2.2rem);
+  border-inline-start: 3px solid var(--ink);
+  list-style: none;
+}
+
+.project-timeline > li { position: relative; padding-block: .35rem 1.35rem; }
+.project-timeline > li:last-child { padding-bottom: 0; }
+.project-timeline > li::before {
+  position: absolute;
+  inset-block-start: .65rem;
+  inset-inline-start: calc(-1 * clamp(1.2rem, 4vw, 2.2rem) - 9px);
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  content: "";
+}
+
+.project-timeline h3 small {
+  font: 800 .83rem/1.45 "Nunito", system-ui, sans-serif;
+  color: var(--muted);
+}
+
+.project-timeline ul, .project-credits ul { margin: .5rem 0 0; padding-inline-start: 1.2em; }
+.project-timeline ul li + li, .project-credits li + li { margin-top: .35em; }
+
+.project-placeholder {
+  padding: .65rem .8rem;
+  border: 1px dashed var(--muted);
+  border-radius: 5px 7px 4px 6px;
+  background: var(--paper-dark);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.project-timeline .project-placeholder { max-width: 64ch; margin-top: .8rem; }
+.comparison-row + .comparison-row { margin-top: 1.6rem; }
+.comparison-row > h3 { margin-bottom: .5rem; }
+.comparison-pair, .reflection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.comparison-pair figure { margin: 0; }
+.comparison-pair figcaption { margin-bottom: .3rem; font-weight: 800; }
+
+.comparison-pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 5px 7px 4px 6px;
+}
+
+.comparison-placeholder {
+  display: grid;
+  aspect-ratio: 8 / 5;
+  place-items: center;
+  text-align: center;
+}
+
+.reflection-grid h3 { margin-bottom: .5rem; }
+.project-credits { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.project-credits th, .project-credits td {
+  width: 50%;
+  padding: clamp(.65rem, 2vw, 1.2rem);
+  border: 2px solid var(--ink);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.project-credits th { background: var(--sun); }
+.project-credits td { background: var(--paper); }
+.project-credits ul { margin: 0; }
+.project-credits .project-placeholder { list-style: none; margin-inline-start: -1.2em; }
+.project-link-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (max-width: 640px) {
   .page-shell { width: calc(100% - 36px); }
   .nav-links { justify-content: center; }
@@ -255,6 +374,8 @@ h2 { font-size: clamp(2.15rem, 4vw, 3.25rem); }
   .masthead h1 { max-width: 13ch; }
   .paper-card { box-shadow: 4px 5px 0 var(--ink); }
   .project-card:focus-visible { box-shadow: 4px 5px 0 var(--ink); }
+  .reflection-grid { grid-template-columns: minmax(0, 1fr); }
+  .comparison-pair { gap: .65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
