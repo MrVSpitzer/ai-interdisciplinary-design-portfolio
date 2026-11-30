@@ -15,7 +15,7 @@
   const islands = Array.from(map.querySelectorAll(".voyage-island"), (link) => ({
     link,
     drawing: link.querySelector("svg"),
-    name: link.querySelector("span").textContent.trim(),
+    name: link.getAttribute("aria-label") || link.querySelector("span").textContent.trim(),
     description: descriptions.get(link.href) || document.querySelector(".final-banner p").textContent.trim(),
   }));
   const directions = new Map([

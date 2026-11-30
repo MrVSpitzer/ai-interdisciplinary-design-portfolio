@@ -42,7 +42,7 @@
           </div>
           <button class="start-over" id="start-over" type="button">Start over</button>
           <div class="laugh-research">
-            <p>Research suggests that laughter and a good mood can boost creative thinking.</p>
+            <p>Research suggests that a positive, energized mood can boost creative thinking.</p>
             <p>Sources: Isen, Daubman, &amp; Nowicki (1987), Journal of Personality and Social Psychology; a 2008 meta-analysis of 25 years of mood and creativity research, Psychological Bulletin.</p>
           </div>
         </section>
@@ -77,6 +77,10 @@
                   <ellipse cx="34" cy="15" rx="18" ry="10" fill="currentColor"/>
                   <path d="M18 15 4 4l2 22Z" fill="currentColor"/>
                   <circle cx="40" cy="16" r="3.2" fill="#f7d154"/>
+                  <path class="voyage-fish-stripes" d="M25 8l-2 13m8-15-2 17" fill="none" stroke="#fbf8f1" stroke-width="2" stroke-linecap="round"/>
+                  <g class="voyage-fish-spots" fill="#fbf8f1" stroke="none">
+                    <circle cx="25" cy="12" r="1.9"/><circle cx="30" cy="18" r="2.2"/><circle cx="34" cy="9" r="1.7"/>
+                  </g>
                   <circle cx="45" cy="12" r="4" fill="#fbf8f1"/>
                   <circle cx="46" cy="12" r="1.5" fill="#1b1b1b" stroke="none"/>
                   <path d="M43 18q4 5 8 0" fill="none" stroke-linecap="round"/>
@@ -94,9 +98,15 @@
             <g class="voyage-motion voyage-drift voyage-cloud-one"><svg x="12%" y="4%" width="13%" height="16%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
             <g class="voyage-motion voyage-drift voyage-cloud-two"><svg x="74%" y="8%" width="14%" height="17%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
             <g class="voyage-motion voyage-drift voyage-cloud-three"><svg x="42%" y="3%" width="9%" height="12%" viewBox="0 0 160 82"><use href="#voyage-cloud" width="160" height="82"/></svg></g>
-            <g class="voyage-motion voyage-drift voyage-fish-one"><svg x="13%" y="56%" width="62" height="30" viewBox="0 0 62 30" color="#f39a4a"><use href="#voyage-fish" width="62" height="30"/></svg></g>
-            <g class="voyage-motion voyage-drift voyage-fish-two"><svg x="65%" y="60%" width="52" height="25" viewBox="0 0 62 30" color="#b88bd2"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
-            <g class="voyage-motion voyage-drift voyage-fish-three"><svg x="42%" y="86%" width="48" height="24" viewBox="0 0 62 30" color="#f7d154"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-one"><svg x="13%" y="56%" width="8%" height="7%" viewBox="0 0 62 30" color="#f39a4a"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-two voyage-fish-reverse"><svg x="65%" y="60%" width="7%" height="6%" viewBox="0 0 62 30" color="#b88bd2"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-three"><svg x="42%" y="86%" width="6%" height="5%" viewBox="0 0 62 30" color="#f7d154"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-four voyage-fish-reverse"><svg x="80%" y="80%" width="12%" height="9%" viewBox="0 0 62 30" color="#e95b4e"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-five"><svg x="24%" y="45%" width="5%" height="4%" viewBox="0 0 62 30" color="#36c6c6"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-six voyage-fish-reverse"><svg x="43%" y="36%" width="7%" height="6%" viewBox="0 0 62 30" color="#3c9d57"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-seven"><svg x="70%" y="40%" width="4%" height="3%" viewBox="0 0 62 30" color="#f7d154"><use href="#voyage-fish" width="62" height="30"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-eight voyage-fish-reverse"><svg x="8%" y="82%" width="10%" height="8%" viewBox="0 0 62 30" color="#b88bd2"><use href="#voyage-fish" width="62" height="30" transform="translate(62 0) scale(-1 1)"/></svg></g>
+            <g class="voyage-motion voyage-drift voyage-fish voyage-fish-nine"><svg x="31%" y="64%" width="9%" height="7%" viewBox="0 0 62 30" color="#36c6c6"><use href="#voyage-fish" width="62" height="30"/></svg></g>
           </svg>
           <div class="voyage-sailing" role="group" aria-label="Steer the boat" aria-describedby="voyage-hint voyage-keys"></div>
           <p class="voyage-start-hint voyage-motion" aria-hidden="true" hidden>Click the sea to start sailing</p>
@@ -113,10 +123,17 @@
             <path d="M4 76q9-6 18 0t18 0t18 0t18 0" fill="none" stroke="#d9f3fa" stroke-width="3" stroke-linecap="round"/>
             </g>
           </svg>
-          <a class="voyage-island voyage-final" href="final-project/">
+          <a class="voyage-island voyage-final" href="final-project/" aria-label="Final Project: BrainSail">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
               <use href="#voyage-shore"/>
-              <path class="voyage-motion voyage-beam" d="M54 24 17 16v22l37-9m34-5 44-12 2 25-46-8" fill="#f7d154" opacity=".7"/>
+              <g transform="translate(72 26)" fill="#f7d154">
+                <g class="voyage-motion voyage-beam-spin">
+                  <g class="voyage-motion voyage-beam">
+                    <path d="M0-3 64-17 64 17 0 3Z" opacity=".85"/>
+                    <path d="M0-3-45-12-45 12 0 3Z" opacity=".5"/>
+                  </g>
+                </g>
+              </g>
               <g stroke="#1b1b1b" stroke-width="2.8" stroke-linejoin="round">
                 <path d="m50 76 8-43h29l9 43Z" fill="#fbf8f1"/>
                 <path d="m55 47 35 7 3 12-41-9Z" fill="#e95b4e"/>
@@ -125,9 +142,9 @@
                 <path d="M72 19v14" fill="none"/>
               </g>
             </svg>
-            <span>Final Project: BrainSail</span>
+            <span>Final Project</span>
           </a>
-          <a class="voyage-island voyage-album" href="album.html">
+          <a class="voyage-island voyage-album" href="album.html" aria-label="A Look Back at Earth Album Cover">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
               <use href="#voyage-shore"/>
               <g class="voyage-motion voyage-rocket" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
@@ -137,7 +154,7 @@
                 <path class="voyage-motion voyage-flame" d="M58 59q-17 1-23 24 20-3 28-17Z" fill="#f7d154"/>
               </g>
             </svg>
-            <span>A Look Back at Earth</span>
+            <span>A Look Back at Earth Album Cover</span>
           </a>
           <a class="voyage-island voyage-studio" href="studio.html">
             <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
@@ -225,7 +242,7 @@
               <div>
                 <p class="project-number">02 / Spatial design</p>
                 <h3>Laughter Yoga Studio 2036</h3>
-                <p class="project-subtitle">A future laughter yoga studio, developed from a design brief and refined with AI. Laughter can stimulate creativity, so this space invites it.</p>
+                <p class="project-subtitle">A future laughter yoga studio, developed from a design brief and refined with AI. A positive, energized mood can boost creative thinking, so this space invites laughter.</p>
               </div>
               <span class="project-arrow" aria-hidden="true">↗</span>
             </div>
@@ -269,7 +286,7 @@
 
       <section class="about paper-card" id="about" aria-labelledby="about-title" tabindex="-1">
         <h2 id="about-title">About</h2>
-        <p>My design quest is to find new ways to elevate creative thinking for others. I explored it through an album cover inspired by Exotica, a genre of music that stimulates the imagination, through a laughter yoga studio built on the idea that laughter stimulates creativity, and through a game that uses random words to inspire new ideas. In each project, I use AI as a creative partner and keep the decisions my own.</p>
+        <p>My design quest is to find new ways to elevate creative thinking for others. I explored it through an album cover inspired by Exotica, a genre of music that stimulates the imagination, through a laughter yoga studio built on the idea that a positive mood can boost creativity, and through a game that uses random words to inspire new ideas. In each project, I use AI as a creative partner and keep the decisions my own.</p>
       </section>
     </main>
 

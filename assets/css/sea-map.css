@@ -149,10 +149,21 @@
 .voyage-cloud-one { --duration: 42s; --frames: 672; --delay: -21s; }
 .voyage-cloud-two { --duration: 64s; --frames: 1024; --delay: -32s; }
 .voyage-cloud-three { --duration: 52s; --frames: 832; --delay: -26s; }
-.voyage-fish-one { --duration: 22s; --frames: 396; --delay: -11s; opacity: .8; }
-.voyage-fish-two { --duration: 31s; --frames: 558; --delay: -15.5s; animation-direction: reverse; opacity: .72; }
-.voyage-fish-three { --duration: 26s; --frames: 468; --delay: -13s; opacity: .65; }
-.voyage-beam { animation: voyage-glow 2.4s steps(42, end) infinite alternate; }
+.voyage-fish { opacity: .8; }
+.voyage-fish-reverse { animation-direction: reverse; }
+.voyage-fish-stripes { opacity: var(--fish-stripes, 0); }
+.voyage-fish-spots { opacity: var(--fish-spots, 0); }
+.voyage-fish-one { --duration: 24s; --frames: 432; --delay: -12s; --fish-stripes: .8; }
+.voyage-fish-two { --duration: 31s; --frames: 558; --delay: -15.5s; --fish-spots: .9; }
+.voyage-fish-three { --duration: 26s; --frames: 468; --delay: -13s; }
+.voyage-fish-four { --duration: 38s; --frames: 684; --delay: -19s; --fish-spots: .9; }
+.voyage-fish-five { --duration: 22s; --frames: 396; --delay: -11s; }
+.voyage-fish-six { --duration: 34s; --frames: 612; --delay: -17s; --fish-stripes: .8; }
+.voyage-fish-seven { --duration: 19s; --frames: 342; --delay: -9.5s; }
+.voyage-fish-eight { --duration: 42s; --frames: 756; --delay: -21s; --fish-stripes: .8; }
+.voyage-fish-nine { --duration: 29s; --frames: 522; --delay: -14.5s; --fish-spots: .9; }
+.voyage-beam-spin { transform-origin: 0 0; animation: voyage-spin 8s steps(240, end) infinite; }
+.voyage-beam { transform-origin: 0 0; opacity: .72; animation: voyage-stretch 2s steps(36, end) infinite alternate; }
 .voyage-boat-art { animation: voyage-bob 1.9s steps(30, end) infinite alternate; }
 .voyage-start-hint { animation: voyage-hint-pulse 1.25s steps(20, end) infinite alternate; }
 .voyage-rocket { animation: voyage-flight 10s infinite; }
@@ -169,7 +180,11 @@
   from { transform: translateX(calc(-1 * 100cqw)); }
   to { transform: translateX(100cqw); }
 }
-@keyframes voyage-glow { from { opacity: .32; } to { opacity: .82; } }
+@keyframes voyage-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes voyage-stretch {
+  from { transform: scaleX(.82); opacity: .58; }
+  to { transform: scaleX(1.08); opacity: .84; }
+}
 @keyframes voyage-bob { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
 @keyframes voyage-hint-pulse { from { opacity: .86; } to { opacity: 1; } }
 @keyframes voyage-flight {
@@ -193,7 +208,6 @@
   .voyage-studio { --island-x: 81%; --island-y: 42%; }
   .voyage-proposal { --island-x: 23%; --island-y: 72%; }
   .voyage-week3 { --island-x: 77%; --island-y: 72%; }
-  .voyage-fish-one svg, .voyage-fish-two svg, .voyage-fish-three svg { width: 38px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
