@@ -8,32 +8,53 @@
       content="AI for Interdisciplinary Design Portfolio by Christopher von Spitzer"
     />
     <title>AI for Interdisciplinary Design Portfolio — Christopher von Spitzer</title>
-    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/home.css" />
   </head>
   <body>
-    <main>
-      <header class="masthead page-shell">
-        <p class="eyebrow">Christopher von Spitzer</p>
-        <h1>AI for Interdisciplinary<br />Design Portfolio</h1>
-      </header>
+    <nav class="home-nav" aria-label="Portfolio navigation">
+      <div class="page-shell nav-links">
+        <a href="brainsail-final/">Final Project</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+      </div>
+    </nav>
+    <main class="page-shell">
+      <div class="opening">
+        <header class="masthead">
+          <p class="eyebrow">Christopher von Spitzer</p>
+          <h1>AI for Interdisciplinary Design Portfolio</h1>
+        </header>
 
-      <section class="ribbon-section page-shell" aria-label="Interactive laughter field">
-        <div
-          class="ribbon-field"
-          id="ribbon-field"
-          role="button"
-          tabindex="0"
-          aria-label="Interactive laughter field. Click, tap, or press Enter to add a laugh."
-        >
-          <canvas id="ribbon-canvas"></canvas>
-          <p class="field-hint">Click to add a laugh.</p>
+        <section class="ribbon-section" aria-label="Interactive laughter field">
+          <div
+            class="ribbon-field"
+            id="ribbon-field"
+            role="button"
+            tabindex="0"
+            aria-label="Interactive laughter field. Click, tap, or press Enter to add a laugh."
+          >
+            <canvas id="ribbon-canvas"></canvas>
+            <p class="field-hint">Click to add a laugh.</p>
+          </div>
+          <button class="start-over" id="start-over" type="button">Start over</button>
+        </section>
+      </div>
+
+      <section class="final-banner paper-card" aria-labelledby="final-project-title">
+        <div>
+          <h2 id="final-project-title">Final Project: BrainSail</h2>
+          <p>A sailing game that turns brainstorms into practice in lateral thinking.</p>
         </div>
-        <button class="start-over" id="start-over" type="button">Start over</button>
+        <a class="home-button" href="brainsail-final/">Play BrainSail Final <span aria-hidden="true">↗</span></a>
       </section>
 
-      <section class="projects page-shell" aria-label="Projects">
+      <section class="projects" id="projects" aria-labelledby="projects-title" tabindex="-1">
+        <h2 id="projects-title">Projects</h2>
         <div class="project-grid">
-          <a class="project-card project-card--cover" href="album.html">
+          <a class="project-card paper-card project-card--cover" href="album.html">
             <div class="project-image project-image--cover">
               <picture>
                 <source srcset="assets/images/final_cover_album-web.jpg" type="image/jpeg" />
@@ -47,12 +68,13 @@
               <div>
                 <p class="project-number">01 / Album cover</p>
                 <h3>A Look Back at Earth</h3>
+                <p class="project-subtitle">[Add a one-sentence project description.]</p>
               </div>
               <span class="project-arrow" aria-hidden="true">↗</span>
             </div>
           </a>
 
-          <a class="project-card project-card--studio" href="studio.html">
+          <a class="project-card paper-card" href="studio.html">
             <div class="project-image project-image--studio">
               <img
                 src="assets/images/original-preview.png"
@@ -63,12 +85,13 @@
               <div>
                 <p class="project-number">02 / Spatial design</p>
                 <h3>Laughter Yoga Studio 2036</h3>
+                <p class="project-subtitle">[Add a one-sentence project description.]</p>
               </div>
               <span class="project-arrow" aria-hidden="true">↗</span>
             </div>
           </a>
 
-          <a class="project-card" href="brainsail-proposal/">
+          <a class="project-card paper-card project-card--proposal" href="brainsail-proposal/">
             <div class="project-image project-image--studio">
               <img
                 src="brainsail-proposal/assets/sketch-6620.jpg"
@@ -79,12 +102,13 @@
               <div>
                 <p class="project-number">03 / Game proposal</p>
                 <h3>BrainSail: game proposal</h3>
+                <p class="project-subtitle">[Add a one-sentence project description.]</p>
               </div>
               <span class="project-arrow" aria-hidden="true">↗</span>
             </div>
           </a>
 
-          <a class="project-card" href="brainsail-game/">
+          <a class="project-card paper-card" href="brainsail-game/">
             <div class="project-image project-image--studio">
               <img
                 src="assets/images/brainsail-game-thumb.jpg"
@@ -101,6 +125,11 @@
             </div>
           </a>
         </div>
+      </section>
+
+      <section class="about paper-card" id="about" aria-labelledby="about-title" tabindex="-1">
+        <h2 id="about-title">About</h2>
+        <p>[Design statement placeholder. Add your design statement here.]</p>
       </section>
     </main>
 
