@@ -158,10 +158,6 @@
 .voyage-fish-three { --duration: 26s; --frames: 468; --delay: -13s; }
 .voyage-fish-four { --duration: 38s; --frames: 684; --delay: -19s; --fish-spots: .9; }
 .voyage-fish-five { --duration: 22s; --frames: 396; --delay: -11s; }
-.voyage-fish-six { --duration: 34s; --frames: 612; --delay: -17s; --fish-stripes: .8; }
-.voyage-fish-seven { --duration: 19s; --frames: 342; --delay: -9.5s; }
-.voyage-fish-eight { --duration: 42s; --frames: 756; --delay: -21s; --fish-stripes: .8; }
-.voyage-fish-nine { --duration: 29s; --frames: 522; --delay: -14.5s; --fish-spots: .9; }
 .voyage-beam-spin { transform-origin: 0 0; animation: voyage-spin 8s steps(240, end) infinite; }
 .voyage-beam { transform-origin: 0 0; opacity: .72; animation: voyage-stretch 2s steps(36, end) infinite alternate; }
 .voyage-boat-art { animation: voyage-bob 1.9s steps(30, end) infinite alternate; }
