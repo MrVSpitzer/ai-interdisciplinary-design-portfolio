@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="assets/css/home.css" />
+    <link rel="stylesheet" href="assets/css/sea-map.css" />
   </head>
   <body>
     <nav class="home-nav" aria-label="Portfolio navigation">
@@ -52,6 +53,113 @@
           <a class="home-button" href="brainsail-final/">Play BrainSail Final <span aria-hidden="true">↗</span></a>
           <a class="project-text-link" href="final-project/">Read the process</a>
         </div>
+      </section>
+
+      <a class="project-text-link voyage-skip" href="#projects">Skip the map</a>
+      <section class="voyage" aria-labelledby="voyage-title">
+        <h2 id="voyage-title">Sail to a project</h2>
+        <div class="voyage-map">
+          <svg class="voyage-water" aria-hidden="true" focusable="false" width="100%" height="100%">
+            <defs>
+              <pattern id="voyage-waves" width="104" height="56" patternUnits="userSpaceOnUse">
+                <g fill="none" stroke="#fbf8f1" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M6 20q8-9 16 0t16 0t16 0 M58 44q8-9 16 0t16 0" opacity=".58"/>
+                  <path d="M72 12q5-5 10 0t10 0 M18 47q5-5 10 0t10 0" opacity=".38"/>
+                </g>
+              </pattern>
+              <symbol id="voyage-cloud" viewBox="0 0 160 108">
+                <path d="M27 66C11 62 13 38 35 38C37 18 67 12 79 30C93 12 127 18 127 42C147 42 153 68 131 70C123 80 105 80 97 72C85 82 63 82 55 72C45 74 31 74 27 66Z" fill="#b8423a"/>
+                <path d="M22 62C6 58 8 34 30 34C32 14 62 8 74 26C88 8 122 14 122 38C142 38 148 64 126 66C118 76 100 76 92 68C80 78 58 78 50 68C40 70 26 70 22 62Z" fill="#e95b4e" stroke="#1b1b1b" stroke-width="3.2"/>
+                <path d="m42 40 20 7m36 0 20-7M65 67q15-15 30 0" fill="none" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="56" cy="54" r="3" fill="#1b1b1b"/><circle cx="104" cy="54" r="3" fill="#1b1b1b"/>
+                <path d="m40 83-4 12m32-11-4 12m43-12-4 12" fill="none" stroke="#d9f3fa" stroke-width="3" stroke-linecap="round"/>
+              </symbol>
+              <symbol id="voyage-shore" viewBox="0 0 160 100">
+                <path d="M5 70C8 50 40 43 74 45C113 43 150 50 155 70C162 90 127 98 84 97C39 98 2 93 5 70Z" fill="#e7c77c" stroke="#1b1b1b" stroke-width="3.5"/>
+                <path d="M15 69C21 55 48 50 79 51C111 49 140 55 145 71C149 85 116 89 79 90C42 90 10 86 15 69Z" fill="#9a6338" stroke="#1b1b1b" stroke-width="2.5"/>
+                <path d="m33 72 8-4m77 3 8 3M64 82l8-3" fill="none" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round" opacity=".48"/>
+              </symbol>
+            </defs>
+            <rect width="100%" height="100%" fill="#4fa3c7"/>
+            <rect width="100%" height="100%" fill="url(#voyage-waves)"/>
+            <svg x="8%" y="5%" width="14%" height="20%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
+            <svg x="76%" y="4%" width="14%" height="20%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
+            <svg class="voyage-cloud-extra" x="86%" y="74%" width="12%" height="19%" viewBox="0 0 160 108"><use href="#voyage-cloud" width="160" height="108"/></svg>
+          </svg>
+          <div class="voyage-sailing" role="group" aria-label="Steer the boat" aria-describedby="voyage-hint"></div>
+          <svg class="voyage-boat" viewBox="0 0 90 80" aria-hidden="true" focusable="false">
+            <ellipse cx="45" cy="72" rx="39" ry="6" fill="#1b1b1b" opacity=".2"/>
+            <g stroke="#1b1b1b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M42 10v38H12Z" fill="#3c9d57"/>
+              <path d="M44 6v45m0-45 9 3-9 4" fill="#f7d154"/>
+              <circle cx="63" cy="34" r="6" fill="#fbf8f1"/>
+              <path d="M55 52V43q7-5 15 0v9M6 52h76L70 70H20Z" fill="#3c9d57"/>
+              <path d="m24 58 7 7m2-7 7 7M27 34l10 6" fill="none" stroke-width="2"/>
+            </g>
+            <path d="M4 76q9-6 18 0t18 0t18 0t18 0" fill="none" stroke="#d9f3fa" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <a class="voyage-island voyage-final" href="final-project/">
+            <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+              <use href="#voyage-shore"/>
+              <path d="M39 25 17 19l2 17 20-6m51-6 42-12 2 25-44-7" fill="#f7d154" opacity=".7"/>
+              <g stroke="#1b1b1b" stroke-width="2.8" stroke-linejoin="round">
+                <path d="m50 76 8-43h29l9 43Z" fill="#fbf8f1"/>
+                <path d="m55 47 35 7 3 12-41-9Z" fill="#e95b4e"/>
+                <path d="M54 18h36v16H54Z" fill="#f7d154"/>
+                <path d="m49 18 23-15 23 15ZM68 76V64q5-7 10 0v12" fill="#e95b4e"/>
+                <path d="M72 19v14" fill="none"/>
+              </g>
+            </svg>
+            <span>Final Project: BrainSail</span>
+          </a>
+          <a class="voyage-island voyage-album" href="album.html">
+            <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+              <use href="#voyage-shore"/>
+              <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
+                <path d="M60 55c3-22 19-39 46-43-1 24-15 46-36 52Z" fill="#fbf8f1"/>
+                <path d="M88 17q7-4 18-5l-3 14Z M66 44l-14 2-6 16 15-4m11 5-1 11 13-9 1-11" fill="#e95b4e"/>
+                <circle cx="86" cy="34" r="6" fill="#4fa3c7"/>
+                <path d="M58 61q-15 1-19 17 15-2 23-13Z" fill="#f7d154"/>
+              </g>
+            </svg>
+            <span>A Look Back at Earth</span>
+          </a>
+          <a class="voyage-island voyage-studio" href="studio.html">
+            <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+              <use href="#voyage-shore"/>
+              <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round">
+                <path d="M46 70V35l34-17 36 17v35Z" fill="#e7c77c"/>
+                <path d="m39 37 41-24 43 24Z" fill="#3c9d57"/>
+                <path d="M54 44h53v25H54Zm26 0v25m-13-25v25m27-25v25" fill="#d9f3fa"/>
+              </g>
+            </svg>
+            <span>Laughter Yoga Studio 2036</span>
+          </a>
+          <a class="voyage-island voyage-proposal" href="brainsail-proposal/">
+            <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+              <use href="#voyage-shore"/>
+              <g transform="rotate(-9 80 47)" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M53 23h55v51H53Z" fill="#fbf8f1"/>
+                <path d="M61 61q13-24 38-24m-37-5 7 7m0-7-7 7m26 20 9 6m0-7-10 7" fill="none"/>
+                <path d="m85 61 28-39 7 5-28 39-10 4Z" fill="#f7d154"/>
+              </g>
+            </svg>
+            <span>BrainSail: game proposal</span>
+          </a>
+          <a class="voyage-island voyage-week3" href="brainsail-game/">
+            <svg viewBox="0 0 160 100" aria-hidden="true" focusable="false">
+              <use href="#voyage-shore"/>
+              <g stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M78 71q7-20 4-41" fill="none" stroke-width="8"/>
+                <path d="M78 71q7-20 4-41" fill="none" stroke="#e7c77c" stroke-width="4"/>
+                <path d="M82 32q-23-20-35 1 16-5 35-1Zm0 0q13-25 35-10-21 1-35 10Zm0 0q23-8 35 11-19-8-35-11Zm0 0q-20-5-29 14 15-8 29-14Z" fill="#3c9d57"/>
+              </g>
+            </svg>
+            <span>Play BrainSail</span>
+          </a>
+        </div>
+        <p id="voyage-hint" class="voyage-hint" hidden>Use the arrow keys to sail. Press Enter at an island to visit.</p>
+        <p class="voyage-dock" role="status" hidden></p>
       </section>
 
       <section class="projects" id="projects" aria-labelledby="projects-title" tabindex="-1">
@@ -137,5 +245,6 @@
     </main>
 
     <script src="assets/js/ribbons.js"></script>
+    <script src="assets/js/sea-map.js" defer></script>
   </body>
 </html>

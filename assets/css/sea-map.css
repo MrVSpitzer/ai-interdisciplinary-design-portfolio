@@ -1,0 +1,103 @@
+.voyage-skip { margin-top: clamp(1.8rem, 5vw, 3.4rem); }
+.voyage h2 { margin: .4rem 0 1rem; scroll-margin-top: 120px; text-wrap: initial; }
+
+.voyage-map {
+  position: relative;
+  isolation: isolate;
+  height: 480px;
+  border: 4px solid var(--ink);
+  border-radius: 13px 8px 12px 9px;
+  background: #4fa3c7;
+  box-shadow: 6px 8px 0 var(--ink);
+}
+
+.voyage-water, .voyage-sailing {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.voyage-water { overflow: hidden; pointer-events: none; }
+.voyage-sailing { pointer-events: none; }
+.voyage-sailing[tabindex] { pointer-events: auto; }
+.voyage-sailing:focus-visible {
+  outline: 4px solid var(--sun);
+  outline-offset: -6px;
+  box-shadow: none;
+}
+
+.voyage-boat, .voyage-island {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.voyage-boat {
+  top: 62%;
+  left: 50%;
+  width: 58px;
+  pointer-events: none;
+}
+
+.voyage-island {
+  z-index: 1;
+  top: var(--island-y);
+  left: var(--island-x);
+  width: clamp(100px, 13vw, 152px);
+  border-radius: 8px 11px 7px 10px;
+  text-decoration: none;
+}
+
+.voyage-island svg { display: block; width: 100%; }
+
+.voyage-island span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: 194px;
+  padding: .22rem .48rem;
+  transform: translateX(-50%);
+  border: 2px solid var(--ink);
+  border-radius: 5px 7px 4px 6px;
+  background: var(--paper);
+  box-shadow: 2px 3px 0 var(--ink);
+  font-size: .875rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.voyage-island:hover span, .voyage-island:focus-visible span, .voyage-island.is-near span { background: var(--sun); }
+.voyage-island:focus-visible { z-index: 2; }
+.voyage-final { --island-x: 50%; --island-y: 24%; width: clamp(140px, 19vw, 218px); }
+.voyage-album { --island-x: 17%; --island-y: 38%; }
+.voyage-studio { --island-x: 82%; --island-y: 39%; }
+.voyage-proposal { --island-x: 27%; --island-y: 74%; }
+.voyage-week3 { --island-x: 73%; --island-y: 73%; }
+
+.voyage-hint, .voyage-dock { margin-top: 1rem; }
+.voyage-hint { font-size: .9rem; font-weight: 700; }
+.voyage-dock:not([hidden]) {
+  display: grid;
+  gap: .2rem;
+  max-width: 62ch;
+  padding: .65rem .9rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px 11px 7px 10px;
+  background: var(--paper-dark);
+}
+
+.voyage-dock strong { font-family: "Gochi Hand", "Comic Sans MS", cursive; font-size: 1.4rem; font-weight: 400; }
+
+@media (max-width: 640px) {
+  .voyage-map { height: 360px; border-width: 3px; box-shadow: 4px 5px 0 var(--ink); }
+  .voyage-boat { width: 42px; }
+  .voyage-island { width: clamp(62px, 25vw, 100px); }
+  .voyage-island span { max-width: clamp(84px, 31vw, 130px); font-size: .75rem; }
+  .voyage-final { --island-y: 21%; width: clamp(108px, 35vw, 148px); }
+  .voyage-album { --island-x: 19%; --island-y: 42%; }
+  .voyage-studio { --island-x: 81%; --island-y: 42%; }
+  .voyage-proposal { --island-x: 23%; --island-y: 76%; }
+  .voyage-week3 { --island-x: 77%; --island-y: 76%; }
+  .voyage-cloud-extra { display: none; }
+}
