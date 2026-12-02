@@ -139,10 +139,20 @@ h2 { font-size: clamp(2.15rem, 4vw, 3.25rem); }
 
 .ribbon-field.has-content .field-hint { opacity: 0; }
 
+.laugh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .25rem 1rem;
+  margin-top: .35rem;
+}
+
+.laugh-actions .start-over[hidden] { display: none; }
+
 .start-over {
   display: block;
   min-height: 44px;
-  margin: .35rem 0 0 auto;
+  margin: 0;
   padding: .3rem .15rem;
   border: 0;
   border-bottom: 2px solid currentColor;

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/css/home.css" />
+    <link rel="stylesheet" href="assets/css/home.css?v=laugh-sound" />
     <link rel="stylesheet" href="assets/css/sea-map.css" />
   </head>
   <body>
@@ -40,7 +40,10 @@
             <canvas id="ribbon-canvas"></canvas>
             <p class="field-hint">Click to add a laugh.</p>
           </div>
-          <button class="start-over" id="start-over" type="button">Start over</button>
+          <div class="laugh-actions">
+            <button class="start-over" id="laugh-sound" type="button" aria-label="Laugh sound" aria-pressed="true" hidden>Sound on</button>
+            <button class="start-over" id="start-over" type="button">Start over</button>
+          </div>
           <div class="laugh-research">
             <p>Research suggests that a positive, energized mood can boost creative thinking.</p>
             <p>Sources: Isen, Daubman, &amp; Nowicki (1987), Journal of Personality and Social Psychology; a 2008 meta-analysis of 25 years of mood and creativity research, Psychological Bulletin.</p>
@@ -298,7 +301,8 @@
       </section>
     </main>
 
-    <script src="assets/js/ribbons.js"></script>
+    <script src="assets/js/laugh-sound.js"></script>
+    <script src="assets/js/ribbons.js?v=laugh-sound"></script>
     <script src="assets/js/sea-map.js" defer></script>
   </body>
 </html>

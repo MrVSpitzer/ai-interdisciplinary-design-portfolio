@@ -61,7 +61,7 @@ function placeInsideField(laugh) {
   laugh.y = Math.max(margin + halfHeight, Math.min(height - margin - halfHeight, laugh.requestedY));
 }
 
-function addLaugh(x, y) {
+function addLaugh(x, y, fromUser) {
   const responsiveMaximum = Math.max(31, Math.min(54, field.clientWidth / 14));
   const laugh = {
     phrase: nextPhrase(),
@@ -79,6 +79,7 @@ function addLaugh(x, y) {
   laughs.push(laugh);
   field.classList.add("has-content");
   startAnimation();
+  if (fromUser) field.dispatchEvent(new Event("laugh-added"));
 }
 
 function drawSmiley(x, y, size, color) {
@@ -160,13 +161,13 @@ function clearLaughs() {
 
 field.addEventListener("pointerdown", (event) => {
   const bounds = field.getBoundingClientRect();
-  addLaugh(event.clientX - bounds.left, event.clientY - bounds.top);
+  addLaugh(event.clientX - bounds.left, event.clientY - bounds.top, event.isTrusted);
 });
 
 field.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" && event.key !== " ") return;
   event.preventDefault();
-  addLaugh(field.clientWidth / 2, field.clientHeight / 2);
+  addLaugh(field.clientWidth / 2, field.clientHeight / 2, event.isTrusted);
 });
 
 startOver.addEventListener("click", clearLaughs);
