@@ -908,6 +908,7 @@ body.motion-stopped .fish-splash {
 }
 
 @media (max-width: 560px) {
+  .reading-speed input, .volume-slider { font-size: max(16px, 1em); }
   .game-shell { width: min(100% - 20px, 980px); padding: 18px 0 30px; }
   .start-screen { min-height: calc(100vh - 48px); }
   .play-header { align-items: start; }
