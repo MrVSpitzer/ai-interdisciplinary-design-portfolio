@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=creator-journal-polish">
+  <link rel="stylesheet" href="style.css?v=read-along-ball">
 </head>
 <body>
   <!-- Artwork copied from Part 6 of brainsail-proposal/index.html. -->
@@ -166,11 +166,17 @@
         <p id="intro-kicker" class="eyebrow intro-line"></p>
         <h1 id="intro-title" class="intro-line"></h1>
         <div id="intro-body" class="intro-body"></div>
+        <span id="intro-ball" class="intro-ball" hidden></span>
       </div>
       <p id="intro-footnote" class="intro-footnote" hidden></p>
       <div class="start-actions">
         <button id="intro-button" class="button button-primary intro-button" type="button">Begin.</button>
         <button id="skip-intro" class="text-button" type="button">Skip intro</button>
+        <div class="reading-speed">
+          <label for="reading-speed">Reading speed</label>
+          <input id="reading-speed" type="range" min="0.6" max="1.6" step="0.1" value="1" aria-valuetext="Normal">
+          <span id="reading-speed-setting" aria-hidden="true">Normal</span>
+        </div>
         <div class="volume-controls" aria-label="Sound controls">
           <label>Volume <input class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Sound volume"></label>
           <button class="button mute-button" type="button" aria-pressed="false">Mute</button>
@@ -519,6 +525,6 @@
   </main>
 
   <script src="banks.js"></script>
-  <script src="game.js?v=brainstorm-timers"></script>
+  <script src="game.js?v=read-along-ball"></script>
 </body>
 </html>

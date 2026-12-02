@@ -1026,7 +1026,11 @@
     stopMusic(SOUND_VOLUME.celebrationFadeOut); audio.musicFadeUntil = performance.now() + SOUND_VOLUME.celebrationFadeOut * 1000; document.body.dataset.musicFadeOut = String(SOUND_VOLUME.celebrationFadeOut); callback();
   }
 
-  const intro = { index: 0, reading: false, complete: false, words: [], nextWord: 0, timers: [], fanfarePlayed: false };
+  const intro = { index: 0, reading: false, complete: false, words: [], nextWord: 0, timers: [], fanfarePlayed: false, speed: 1, hop: null, squash: null, hopUntil: 0 };
+  const introVisual = byId("intro-visual");
+  const introBall = byId("intro-ball");
+  const readingSpeed = byId("reading-speed");
+  const introMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const INTRO_PENTATONIC = Object.freeze([523.25, 587.33, 659.25, 783.99, 880]);
   const INTRO_WORD_MS = Math.round(1000 / 3.5);
   const INTRO_ICONS = Object.freeze({
@@ -1036,7 +1040,61 @@
     brainstorm: Object.freeze({ symbol: "#bs-cloud", viewBox: "0 0 160 120", label: "angry brainstorm cloud" }),
     idea: Object.freeze({ symbol: "#bs-light-bulb", viewBox: "0 0 72 88", label: "light bulb" })
   });
-  function clearIntroTimers() { intro.timers.forEach((timer) => window.clearTimeout(timer)); intro.timers.length = 0; }
+  function cancelIntroHop() {
+    intro.hop?.cancel(); intro.hop = null;
+    intro.squash?.cancel(); intro.squash = null;
+  }
+  function clearIntroTimers() {
+    intro.timers.forEach((timer) => window.clearTimeout(timer)); intro.timers.length = 0;
+    cancelIntroHop(); intro.hopUntil = 0; introBall.hidden = true;
+  }
+  function introBallPoint(word) {
+    const text = document.createRange();
+    text.selectNode(word.firstChild);
+    const box = text.getBoundingClientRect();
+    const origin = introVisual.getBoundingClientRect();
+    return { x: box.left + box.width / 2 - origin.left - 6, y: box.top - origin.top - 12 };
+  }
+  function ballTransform(x, y) {
+    return `translate(${x}px, ${y}px)`;
+  }
+  function landIntroBall(word, squash = false) {
+    cancelIntroHop();
+    const { x, y } = introBallPoint(word);
+    introBall.style.transform = ballTransform(x, y);
+    introBall.hidden = false;
+    if (squash && !introMotion.matches && introBall.animate) {
+      intro.squash = introBall.animate([{ scale: "1.16 .8" }, { scale: "1" }], { duration: 72, easing: "ease-out" });
+    }
+  }
+  function hopIntroBall(from, to, duration) {
+    if (introMotion.matches || !introBall.animate || duration <= 0) return;
+    const a = introBallPoint(from);
+    const b = introBallPoint(to);
+    const lift = Math.min(29, 12 + Math.abs(b.x - a.x) * .045);
+    const frames = Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;
+      const y = a.y + (b.y - a.y) * t - 4 * lift * t * (1 - t);
+      return { transform: ballTransform(a.x + (b.x - a.x) * t, y) };
+    });
+    intro.hop = introBall.animate(frames, { duration, fill: "forwards" });
+  }
+  function alignIntroBall() {
+    if (introBall.hidden || !intro.nextWord || screens[STATES.READY].hidden || tutorial.open) return;
+    const current = intro.words[intro.nextWord - 1];
+    const next = intro.words[intro.nextWord];
+    landIntroBall(current);
+    if (intro.reading && next && intro.hopUntil) hopIntroBall(current, next, intro.hopUntil - performance.now());
+  }
+  readingSpeed.addEventListener("input", () => {
+    intro.speed = readingSpeed.valueAsNumber;
+    const setting = intro.speed < 1 ? "Slower" : intro.speed > 1 ? "Faster" : "Normal";
+    readingSpeed.setAttribute("aria-valuetext", setting);
+    byId("reading-speed-setting").textContent = setting;
+  });
+  window.addEventListener("resize", alignIntroBall);
+  introMotion.addEventListener("change", alignIntroBall);
+  document.fonts?.addEventListener("loadingdone", alignIntroBall);
   function makeIntroIcon(icon) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
@@ -1097,17 +1155,22 @@
   function finishIntroReadAlong(lightRemaining = false) {
     clearIntroTimers(); if (lightRemaining) intro.words.forEach((word) => word.classList.add("is-lit")); intro.nextWord = intro.words.length;
     intro.reading = false; intro.complete = true; els.introButton.disabled = false; els.introButton.textContent = intro.index < INTRO_WINDOWS.length - 1 ? "Next." : "Start."; els.introButton.classList.remove("is-dim", "is-begin"); els.introButton.classList.add("is-lit"); document.body.dataset.introStatus = "complete";
+    if (intro.words.length) landIntroBall(intro.words[intro.words.length - 1], !lightRemaining);
     if (intro.index >= 1) setEpicLevel(SOUND_VOLUME.epicFull, .4);
   }
   function scheduleIntroWord(delay = INTRO_WORD_MS) {
     intro.timers.push(window.setTimeout(() => {
       if (!intro.reading || intro.nextWord >= intro.words.length) return;
-      const word = intro.words[intro.nextWord]; const wordIndex = intro.nextWord; intro.nextWord += 1; word.classList.add("is-lit");
+      const word = intro.words[intro.nextWord]; const wordIndex = intro.nextWord; intro.nextWord += 1; word.classList.add("is-lit"); landIntroBall(word, wordIndex > 0);
       const isTitleFanfare = intro.index === 0 && word.textContent.trim() === "BrainSail" && !intro.fanfarePlayed;
       if (isTitleFanfare) { intro.fanfarePlayed = true; playWelcomeFanfare(); }
       else playIntroNote(wordIndex);
       if (intro.nextWord >= intro.words.length) { finishIntroReadAlong(); return; }
-      scheduleIntroWord(isTitleFanfare ? 2500 : INTRO_WORD_MS);
+      // Keep a hop already in flight in sync with its note; apply speed changes to the next hop.
+      const interval = isTitleFanfare ? 2500 : INTRO_WORD_MS / intro.speed;
+      intro.hopUntil = performance.now() + interval;
+      hopIntroBall(word, intro.words[intro.nextWord], interval);
+      scheduleIntroWord(interval);
     }, delay));
   }
   function startIntroReadAlong() {

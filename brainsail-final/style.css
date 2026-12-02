@@ -92,7 +92,32 @@ p { margin: 0; }
 
 .start-screen > p { max-width: 660px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }
 
-.intro-visual { max-width: 720px; }
+.intro-visual { position: relative; max-width: 720px; }
+.intro-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 48% 54% 46% 52%;
+  background: var(--sun);
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+.reading-speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+  gap: .3rem .65rem;
+  font-size: .85rem;
+  font-weight: 800;
+}
+.reading-speed input { width: 6rem; accent-color: var(--sun); }
+.reading-speed input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.reading-speed span { min-width: 3.5rem; }
 .intro-line, .intro-body p, .intro-body li { margin-bottom: .8rem; }
 .intro-body { max-width: 690px; font-size: clamp(1.05rem, 2.4vw, 1.28rem); }
 .intro-body h2 { margin: 0 0 1rem; font-size: clamp(2.25rem, 6vw, 4rem); }
